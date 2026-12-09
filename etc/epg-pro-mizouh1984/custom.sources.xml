@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sources>
+  <sourcecat sourcecatname="EPG PRO mizouh1984 — Satellite-Aware XMLTV Feeds">
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E France (Canal+ / TNT / RMC / beIN FR)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz</url>
+    </source>
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E Germany (Sky DE / DAZN / Das Erste / ZDF / RTL)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz</url>
+    </source>
+    <source type="gz" sat="13.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Hotbird 13.0E Italy (Sky Italia / RAI / Mediaset / DAZN)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz</url>
+    </source>
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E Spain (Movistar+ / LaLiga / Campeones / DAZN)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz</url>
+    </source>
+    <source type="gz" sat="28.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Astra 28.2E UK (Sky Sports / TNT Sports / BBC / ITV)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz</url>
+    </source>
+    <source type="gz" sat="42.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Turksat 42.0E (beIN TR / TRT / ATV / Show / Kanal D)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz</url>
+    </source>
+    <source type="gz" sat="13.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Hotbird 13.0E Poland (Polsat Sport / Canal+ PL / Eleven)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz</url>
+    </source>
+    <source type="xml" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="0">
+      <description>Local USB / HDD Custom XMLTV</description>
+      <url>/media/hdd/epg/custom_local.xml</url>
+    </source>
+    <source type="gz" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>beIN Sports MENA &amp; Alkass 1–8 (epgshare01)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>MENA Full 7.0W/26E (MBC / OSN / AD Sports / Rotana / Al Jazeera)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Saudi &amp; Gulf 26.0E/7.0W (MBC Masr / Iraq / Drama / Shahid)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz</url>
+    </source>
+  </sourcecat>
+</sources>

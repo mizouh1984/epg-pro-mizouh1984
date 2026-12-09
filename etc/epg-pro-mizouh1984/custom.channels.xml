@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<channels>
+  <channel id="beIN_SPORTS1_DIGITAL_Mono_AR.bein" name="beIN Sports 1 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B59:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS2_DIGITAL_Mono_AR.bein" name="beIN Sports 2 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5A:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS3_DIGITAL_Mono_AR.bein" name="beIN Sports 3 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5B:802:2:11A0000:0:0:0:</channel>
+  <channel id="beinspremium1.qa" name="beIN Sports Premium 1" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5C:802:2:11A0000:0:0:0:</channel>
+  <channel id="4k_DIGITAL_Mono_AR.bein" name="beIN Sports 4K UHD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:1F:1B60:802:2:11A0000:0:0:0:</channel>
+  <channel id="beinmovies1.qa" name="beIN Movies Premiere 1 HD" bouquet="beIN Entertainment" sat="25.5E" enabled="1">1:0:19:1B70:804:2:11A0000:0:0:0:</channel>
+  <channel id="ssc1.sa" name="SSC 1 HD" bouquet="SSC &amp; Gulf Sports" sat="26.0E" enabled="1">1:0:19:330:22:800:1040000:0:0:0:</channel>
+  <channel id="sscextra1.sa" name="SSC Extra 1 HD" bouquet="SSC &amp; Gulf Sports" sat="26.0E" enabled="1">1:0:19:331:22:800:1040000:0:0:0:</channel>
+  <channel id="AD.Sports.1.HD.ae" name="AD Sports 1 HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1581:1B:800:DCA0000:0:0:0:</channel>
+  <channel id="Dubai.Sports.1.ae" name="Dubai Sports 1 HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1588:1B:800:DCA0000:0:0:0:</channel>
+  <channel id="Alkass_1_AR.bein" name="Al Kass One HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1601:1C:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.1.ae" name="MBC 1 HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C25:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.2.ae" name="MBC 2 HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C26:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.Action.ae" name="MBC Action HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C28:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.Drama.ae" name="MBC Drama HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C29:3:800:DCA0000:0:0:0:</channel>
+  <channel id="rotanacinema.eg" name="Rotana Cinema HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:1F42:12:800:DCA0000:0:0:0:</channel>
+  <channel id="osnmoviespremiere.ae" name="OSN Movies Premiere HD" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:501:6:800:DCA0000:0:0:0:</channel>
+  <channel id="osnshowcase.ae" name="OSN Showcase HD" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:502:6:800:DCA0000:0:0:0:</channel>
+  <channel id="Al.Jazeera.Documentary.HD.ae" name="Al Jazeera Documentary HD" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:1968:14:800:DCA0000:0:0:0:</channel>
+  <channel id="Nat.Geo.Abu.Dhabi.HD.ae" name="National Geographic Abu Dhabi" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:4E21:1F:800:DCA0000:0:0:0:</channel>
+  <channel id="Canal+.fr" name="Canal+ HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2261:438:1:C00000:0:0:0:</channel>
+  <channel id="Canal+.Sport.fr" name="Canal+ Sport HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2262:438:1:C00000:0:0:0:</channel>
+  <channel id="Canal+.Foot.fr" name="Canal+ Foot HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2264:438:1:C00000:0:0:0:</channel>
+  <channel id="TF1.fr" name="TF1 HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2329:442:1:C00000:0:0:0:</channel>
+  <channel id="RMC.Sport.1.fr" name="RMC Sport 1 HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2455:440:1:C00000:0:0:0:</channel>
+  <channel id="skysportbundesliga.de" name="Sky Sport Bundesliga UHD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:1F:228:B:85:C00000:0:0:0:</channel>
+  <channel id="Sky.Sport.Top.Event.de" name="Sky Sport Top Event HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:81:6:85:C00000:0:0:0:</channel>
+  <channel id="Sky.Cinema.Premiere.HD.de" name="Sky Cinema Premieren HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:83:6:85:C00000:0:0:0:</channel>
+  <channel id="DAZN.1.de" name="DAZN 1 Bar HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:102:E:85:C00000:0:0:0:</channel>
+  <channel id="skyuno.it" name="Sky Uno HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:2C9E:1A2C:FBFF:820000:0:0:0:</channel>
+  <channel id="skysportcalcio.it" name="Sky Sport Calcio HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:2C9F:1A2C:FBFF:820000:0:0:0:</channel>
+  <channel id="Rai.1.HD..101.it" name="Rai 1 HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:D49:1450:13E:820000:0:0:0:</channel>
+  <channel id="M+.LALIGA.TV.es" name="M+ LaLiga TV HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:7852:41A:1:C00000:0:0:0:</channel>
+  <channel id="Movistar.Liga.de.Campeones.es" name="M+ Liga de Campeones HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:7854:41A:1:C00000:0:0:0:</channel>
+  <channel id="Estrenos.por.M+.es" name="M+ Estrenos HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:74CC:3F8:1:C00000:0:0:0:</channel>
+  <channel id="skysportspl.uk" name="Sky Sports Premier League HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:EE5:7E6:2:11A0000:0:0:0:</channel>
+  <channel id="TNT.Sports.1.HD.uk" name="TNT Sports 1 HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:C5C7:802:2:11A0000:0:0:0:</channel>
+  <channel id="BBC.One.Lon.HD.uk" name="BBC One HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:1B1C:802:2:11A0000:0:0:0:</channel>
+  <channel id="TRT.1.HD.tr" name="TRT 1 HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:2972:7B70:42:1A40000:0:0:0:</channel>
+  <channel id="beIN.SPORTS.1.tr" name="beIN Sports 1 TR HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:1C21:55F0:7E:460000:0:0:0:</channel>
+  <channel id="ATV.HD.tr" name="ATV HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:C5B2:7B72:42:1A40000:0:0:0:</channel>
+  <channel id="CANAL+.Sport.HD.pl" name="Canal+ Sport PL HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:332F:3390:13E:820000:0:0:0:</channel>
+  <channel id="Eleven.Sports.1.HD.pl" name="Eleven Sports 1 HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:3396:3390:13E:820000:0:0:0:</channel>
+  <channel id="bein_SPORTS_FTA_DIGITAL_Mono_AR.bein" name="beIN Sports FTA HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B58:802:2:11A0000:0:0:0:</channel>
+  <channel id="NEWS_DIGITAL_Mono_AR.bein" name="beIN Sports News HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B66:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS4_DIGITAL_Mono_AR.bein" name="beIN Sports 4 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5C:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS5_DIGITAL_Mono_AR.bein" name="beIN Sports 5 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5D:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS6_DIGITAL_Mono-d-1_AR.bein" name="beIN Sports 6 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5E:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS7_DIGITAL_Mono_AR.bein" name="beIN Sports 7 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B5F:802:2:11A0000:0:0:0:</channel>
+  <channel id="logos-_beINSPORTS8_AR.bein" name="beIN Sports 8 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B61:802:2:11A0000:0:0:0:</channel>
+  <channel id="logos-_beINSPORTS9_AR.bein" name="beIN Sports 9 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B62:802:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS1_ENGLISH_Digital_Mono_AR.bein" name="beIN Sports English 1 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B67:804:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS2_ENGLISH_Digital_Mono_AR.bein" name="beIN Sports English 2 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B68:804:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS1_FRENCH_Digital_Mono_AR.bein" name="beIN Sports French 1 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B69:804:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS_MAX1_DIGITAL_Mono_AR.bein" name="beIN Sports MAX 1 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B6A:804:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS_MAX2_DIGITAL_Mono_AR.bein" name="beIN Sports MAX 2 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B6B:804:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS_MAX3_DIGITAL_Mono_AR.bein" name="beIN Sports MAX 3 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B6C:804:2:11A0000:0:0:0:</channel>
+  <channel id="beIN_SPORTS_MAX4_DIGITAL_Mono_AR.bein" name="beIN Sports MAX 4 HD" bouquet="beIN Sports MENA" sat="25.5E" enabled="1">1:0:19:1B6D:804:2:11A0000:0:0:0:</channel>
+  <channel id="AD.Sports.2.HD.ae" name="AD Sports 2 HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1582:1B:800:DCA0000:0:0:0:</channel>
+  <channel id="en:.AD.Sports.Extra.ae" name="AD Sports Extra HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1583:1B:800:DCA0000:0:0:0:</channel>
+  <channel id="Dubai.Sports.2.ae" name="Dubai Sports 2 HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1589:1B:800:DCA0000:0:0:0:</channel>
+  <channel id="Alkass_2_AR.bein" name="Al Kass Two HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1602:1C:800:DCA0000:0:0:0:</channel>
+  <channel id="Alkass_3_AR.bein" name="Al Kass Three HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1603:1C:800:DCA0000:0:0:0:</channel>
+  <channel id="Alkass_4_AR.bein" name="Al Kass Four HD" bouquet="SSC &amp; Gulf Sports" sat="7.0W" enabled="1">1:0:19:1604:1C:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.3.ae" name="MBC 3 HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C27:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.4.ae" name="MBC 4 HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C2A:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.Bollywood.ae" name="MBC Bollywood HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C2B:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.Masr.HD.ae" name="MBC Masr HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C2C:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.Masr.2.HD.ae" name="MBC Masr 2 HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C2D:3:800:DCA0000:0:0:0:</channel>
+  <channel id="MBC.Iraq.HD.ae" name="MBC Iraq HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:2C2E:3:800:DCA0000:0:0:0:</channel>
+  <channel id="Rotana.Cinema.Egypt.ae" name="Rotana Cinema Egypt HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:1F42:12:800:DCA0000:0:0:0:</channel>
+  <channel id="Rotana.Cinema.KSA.ae" name="Rotana Cinema KSA HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:1F43:12:800:DCA0000:0:0:0:</channel>
+  <channel id="en:.Rotana.Drama.ae" name="Rotana Drama HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:1F44:12:800:DCA0000:0:0:0:</channel>
+  <channel id="en:.Rotana.Classic.ae" name="Rotana Classic HD" bouquet="MBC &amp; Arabic Entertainment" sat="7.0W" enabled="1">1:0:19:1F45:12:800:DCA0000:0:0:0:</channel>
+  <channel id="OSN.TV.ae" name="OSN TV HD" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:501:6:800:DCA0000:0:0:0:</channel>
+  <channel id="Al.Jazeera.HD.ae" name="Al Jazeera Arabic HD" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:1967:14:800:DCA0000:0:0:0:</channel>
+  <channel id="Al.Jazeera.English.HD.ae" name="Al Jazeera English HD" bouquet="OSN &amp; Documentary" sat="7.0W" enabled="1">1:0:19:1969:14:800:DCA0000:0:0:0:</channel>
+  <channel id="Canal+.Sport.360.fr" name="Canal+ Sport 360 HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2263:438:1:C00000:0:0:0:</channel>
+  <channel id="Canal+.Cinéma(s).fr" name="Canal+ Cinéma(s) HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2265:438:1:C00000:0:0:0:</channel>
+  <channel id="Canal+.DOCS.fr" name="Canal+ Docs HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2266:438:1:C00000:0:0:0:</channel>
+  <channel id="CANAL+BOX.OFFICE.fr" name="Canal+ Box Office HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:2267:438:1:C00000:0:0:0:</channel>
+  <channel id="France.2.fr" name="France 2 HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:245E:440:1:C00000:0:0:0:</channel>
+  <channel id="beIN.SPORTS.1.fr" name="beIN Sports 1 France HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:189D:42E:1:C00000:0:0:0:</channel>
+  <channel id="beIN.SPORTS.2.fr" name="beIN Sports 2 France HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:189E:42E:1:C00000:0:0:0:</channel>
+  <channel id="beIN.SPORTS.3.fr" name="beIN Sports 3 France HD" bouquet="Canal+ &amp; TNT France (19.2E)" sat="19.2E" enabled="1">1:0:19:189F:42E:1:C00000:0:0:0:</channel>
+  <channel id="Sky.Sport.Bundesliga.UHD.de" name="Sky Sport Bundesliga UHD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:1F:228:B:85:C00000:0:0:0:</channel>
+  <channel id="Sky.Sport.Bundesliga.1.de" name="Sky Sport Bundesliga 1 HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:10B:B:85:C00000:0:0:0:</channel>
+  <channel id="Sky.Atlantic.HD.de" name="Sky Atlantic HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:6E:D:85:C00000:0:0:0:</channel>
+  <channel id="DAZN.2.de" name="DAZN 2 Bar HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:103:E:85:C00000:0:0:0:</channel>
+  <channel id="Das.Erste.de" name="Das Erste HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:283D:3FB:1:C00000:0:0:0:</channel>
+  <channel id="ZDF.de" name="ZDF HD" bouquet="Sky Deutschland (19.2E)" sat="19.2E" enabled="1">1:0:19:2B66:3F3:1:C00000:0:0:0:</channel>
+  <channel id="Sky.Atlantic.it" name="Sky Atlantic Italia HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:2C9E:1A2C:FBFF:820000:0:0:0:</channel>
+  <channel id="Sky.Cinema.Uno.it" name="Sky Cinema Uno HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:2C9F:1A2C:FBFF:820000:0:0:0:</channel>
+  <channel id="Sky.Cinema.Due.it" name="Sky Cinema Due HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:2CA0:1A2C:FBFF:820000:0:0:0:</channel>
+  <channel id="Rai.2.HD..102.it" name="Rai 2 HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:D4A:1450:13E:820000:0:0:0:</channel>
+  <channel id="Rai.3.HD..103.it" name="Rai 3 HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:D4B:1450:13E:820000:0:0:0:</channel>
+  <channel id="Canale.5.it" name="Canale 5 HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:79:4B0:110:820000:0:0:0:</channel>
+  <channel id="DAZN.1.it.it" name="DAZN 1 Italia HD" bouquet="Sky Italia &amp; Tivusat (13E)" sat="13.0E" enabled="1">1:0:19:2CB0:1A2C:FBFF:820000:0:0:0:</channel>
+  <channel id="M+.LALIGA.TV.2.es" name="M+ LaLiga TV 2 HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:7853:41A:1:C00000:0:0:0:</channel>
+  <channel id="Movistar.Liga.de.Campeones.2.es" name="M+ Liga de Campeones 2 HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:7855:41A:1:C00000:0:0:0:</channel>
+  <channel id="DAZN.LaLiga.es" name="DAZN LaLiga HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:7856:41A:1:C00000:0:0:0:</channel>
+  <channel id="DAZN.F1.es" name="DAZN F1 HD" bouquet="Movistar+ Spain (19.2E)" sat="19.2E" enabled="1">1:0:19:7857:41A:1:C00000:0:0:0:</channel>
+  <channel id="Sky.Sports.Football.HD.uk" name="Sky Sports Football HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:EE5:7E6:2:11A0000:0:0:0:</channel>
+  <channel id="TNT.Sports.2.HD.uk" name="TNT Sports 2 HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:C5C8:802:2:11A0000:0:0:0:</channel>
+  <channel id="BBC.Two.HD.uk" name="BBC Two HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:1B1D:802:2:11A0000:0:0:0:</channel>
+  <channel id="ITV1.HD.uk" name="ITV 1 HD" bouquet="Sky UK &amp; Freesat (28.2E)" sat="28.2E" enabled="1">1:0:19:50B4:806:2:11A0000:0:0:0:</channel>
+  <channel id="TRT.SPOR.HD.tr" name="TRT Spor HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:2973:7B70:42:1A40000:0:0:0:</channel>
+  <channel id="beIN.SPORTS.2.tr" name="beIN Sports 2 TR HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:1C22:55F0:7E:460000:0:0:0:</channel>
+  <channel id="KANAL.D.HD.tr" name="Kanal D HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:C5B3:7B72:42:1A40000:0:0:0:</channel>
+  <channel id="SHOW.TV.HD.tr" name="Show TV HD" bouquet="Turksat 42E &amp; Digiturk" sat="42.0E" enabled="1">1:0:19:C5B4:7B72:42:1A40000:0:0:0:</channel>
+  <channel id="CANAL+.Sport.2.HD.pl" name="Canal+ Sport 2 PL HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:3330:3390:13E:820000:0:0:0:</channel>
+  <channel id="Eleven.Sports.2.HD.pl" name="Eleven Sports 2 HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:3397:3390:13E:820000:0:0:0:</channel>
+  <channel id="Polsat.Sport.HD.pl" name="Polsat Sport HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:C23:1E78:71:820000:0:0:0:</channel>
+</channels>

@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: EPG PRO mizouh1984 2.9.0\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "EPG PRO mizouh1984 — Bouquets"
+msgstr "EPG PRO mizouh1984 — Bouquets"
+
+msgid "EPG PRO mizouh1984 — Settings"
+msgstr "EPG PRO mizouh1984 — Einstellungen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "MENU: Settings"
+msgstr "MENU: Einstellungen"
+
+msgid "INFO: Download Update"
+msgstr "INFO: Update laden"
+
+msgid "Select EPG Bouquets (OK to check/uncheck)"
+msgstr "EPG-Bouquets wählen (OK zum Markieren)"
+
+msgid "Press MENU to open EPG Settings & Performance"
+msgstr "MENU drücken für Einstellungen & Tempo"
+
+msgid "Save Bouquets"
+msgstr "Bouquets speichern"
+
+msgid "Import Now"
+msgstr "Jetzt importieren"
+
+msgid "Toggle All"
+msgstr "Alle umschalten"
+
+msgid "Channels List"
+msgstr "Kanalliste"
+
+msgid "Save & Load All"
+msgstr "Speichern & Laden"
+
+msgid "SELECT CHANNEL — Famous EPG Bouquets (Full HD)"
+msgstr "SELECT CHANNEL — Bekannte EPG-Bouquets"
+
+msgid "Enable Daily Auto Update"
+msgstr "Tägliches Auto-Update aktivieren"
+
+msgid "Daily Import Time"
+msgstr "Tägliche Startzeit"
+
+msgid "Auto-Detect Receiver Satellites"
+msgstr "Satelliten automatisch erkennen"
+
+msgid "Auto-Fetch EPG On Channel Zap"
+msgstr "EPG beim Umschalten laden"
+
+msgid "Auto Self-Update Before Sync"
+msgstr "Selbst-Update vor Synchronisierung"
+
+msgid "Repeat Interval (hours, 0=daily)"
+msgstr "Intervall (Stunden, 0=täglich)"
+
+msgid "Wake from Deep Standby"
+msgstr "Aus Deep Standby aufwecken"
+
+msgid "Return to Standby After Import"
+msgstr "Nach Import in Standby wechseln"
+
+msgid "Skip During Active Recording"
+msgstr "Bei Aufnahme überspringen"
+
+msgid "Show OSD Popup on Completion"
+msgstr "OSD-Hinweis nach Abschluss"
+
+msgid "OSD Notification Duration (sec)"
+msgstr "OSD-Anzeigedauer (Sek)"
+
+msgid "Streaming Fast Parser (Large XMLTV)"
+msgstr "Schneller Streaming-Parser (Große XMLTV)"
+
+msgid "Incremental Delta Updates (Skip Unchanged)"
+msgstr "Inkrementelle Delta-Updates"
+
+msgid "Auto-Purge Expired Events (>24h)"
+msgstr "Abgelaufene Events löschen (>24h)"
+
+msgid "Multi-Thread Background Workers"
+msgstr "Hintergrund-Worker-Threads"
+
+msgid "Smart Fuzzy Channel Mapping"
+msgstr "Intelligentes Kanal-Mapping"
+
+msgid "epg.dat Batch Commit Size"
+msgstr "epg.dat Batch-Größe"
+
+msgid "Max Forecast Days"
+msgstr "Max. Tage im Voraus"
+
+msgid "Clear Old EPG Before Import"
+msgstr "Alten Cache vor Import leeren"
+
+msgid "Truncate Long Descriptions"
+msgstr "Lange Beschreibungen kürzen"
+
+msgid "GitHub Update Repository"
+msgstr "GitHub Update-Repository"
+
+msgid "Plugin Language"
+msgstr "Plugin-Sprache"
+
+msgid "Satellites: %s"
+msgstr "Satelliten: %s"
+
+msgid "Active EPG Channels: %d"
+msgstr "Aktive Kanäle: %d"
+
+msgid "Daily Auto-Sync: %02d:%02d"
+msgstr "Täglicher Sync: %02d:%02d"
+
+msgid "Engine: Delta + RAM (.gz/.xz/.zip) + %d Workers"
+msgstr "Engine: Delta + RAM + %d Worker"
+
+msgid "Ready — Press Yellow to Import or INFO to Download Update"
+msgstr "Bereit — Gelb für Import oder INFO für Update"
+
+msgid "Check desired bouquets with OK, press Green to Save or Yellow to Import"
+msgstr "Mit OK wählen, Grün zum Speichern oder Gelb zum Import"
+
+msgid "Selected Bouquets: %d / %d\nEstimated Channels: %d / %d"
+msgstr "Bouquets: %d / %d\nKanäle: %d / %d"
+
+msgid "Selected Channels: %d / %d (All Famous EPG Bouquets)"
+msgstr "Gewählte Kanäle: %d / %d"
+
+msgid "No import statistics recorded yet"
+msgstr "Noch keine Statistiken"
+
+msgid "Updated: %d | Delta Skipped: %d | Purged: %d | %d ev/s"
+msgstr "Aktualisiert: %d | Delta: %d | Bereinigt: %d | %d ev/s"
+
+msgid "Saved! %d active channels ready for EPG import."
+msgstr "Gespeichert! %d aktive Kanäle bereit."
+
+msgid "Importing EPG for %d selected channels..."
+msgstr "Importiere EPG für %d Kanäle..."
+
+msgid "Starting satellite-aware streaming XMLTV import..."
+msgstr "Starte Satelliten-XMLTV-Import..."
+
+msgid "Import already in progress..."
+msgstr "Import läuft bereits..."
+
+msgid "Completed: %d events in %.1fs (%d errors)"
+msgstr "Fertig: %d Events in %.1fs (%d Fehler)"
+
+msgid "Checking GitHub for plugin & bouquet updates..."
+msgstr "Prüfe GitHub auf Updates..."
+
+msgid "Update downloaded successfully!\n%s"
+msgstr "Update erfolgreich geladen!\n%s"
+
+msgid "Manual Import"
+msgstr "Jetzt importieren"
+
+msgid "Select Channels"
+msgstr "Kanäle wählen"
+
+msgid "Download Update"
+msgstr "Update laden"
+
+msgid "Enable All Famous"
+msgstr "Alle bekannten aktivieren"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "No bouquets found in %s"
+msgstr "Keine Bouquets in %s gefunden"
+
+msgid "GitHub OTA: %s"
+msgstr "GitHub OTA: %s"
+
+msgid "GitHub Repo: %s"
+msgstr "GitHub-Repo: %s"
+
+msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
+msgstr "Full-HD XMLTV EPG-Importer mit Bouquet-Auswahl, Sat-Sync und OTA-Updates"

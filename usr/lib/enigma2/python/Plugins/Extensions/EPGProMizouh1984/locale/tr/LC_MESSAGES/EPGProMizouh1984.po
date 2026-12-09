@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: EPG PRO mizouh1984 2.9.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "EPG PRO mizouh1984 — Bouquets"
+msgstr "EPG PRO mizouh1984 — Buketler"
+
+msgid "EPG PRO mizouh1984 — Settings"
+msgstr "EPG PRO mizouh1984 — Ayarlar"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "MENU: Settings"
+msgstr "MENU: Ayarlar"
+
+msgid "INFO: Download Update"
+msgstr "INFO: Güncelleme İndir"
+
+msgid "Select EPG Bouquets (OK to check/uncheck)"
+msgstr "EPG Buketlerini Seçin (OK ile işaretleyin)"
+
+msgid "Press MENU to open EPG Settings & Performance"
+msgstr "Ayarlar ve Performans için MENU tuşuna basın"
+
+msgid "Save Bouquets"
+msgstr "Buketleri Kaydet"
+
+msgid "Import Now"
+msgstr "Şimdi Güncelle"
+
+msgid "Toggle All"
+msgstr "Tümünü Seç"
+
+msgid "Channels List"
+msgstr "Kanal Listesi"
+
+msgid "Save & Load All"
+msgstr "Kaydet ve Yükle"
+
+msgid "SELECT CHANNEL — Famous EPG Bouquets (Full HD)"
+msgstr "SELECT CHANNEL — Popüler EPG Buketleri"
+
+msgid "Enable Daily Auto Update"
+msgstr "Günlük Otomatik Güncelleme"
+
+msgid "Daily Import Time"
+msgstr "Günlük Güncelleme Saati"
+
+msgid "Auto-Detect Receiver Satellites"
+msgstr "Alıcı uydularını otomatik algıla"
+
+msgid "Auto-Fetch EPG On Channel Zap"
+msgstr "Kanal geçişinde EPG yükle"
+
+msgid "Auto Self-Update Before Sync"
+msgstr "Eşitlemeden önce otomatik güncelle"
+
+msgid "Repeat Interval (hours, 0=daily)"
+msgstr "Tekrar aralığı (saat, 0=günlük)"
+
+msgid "Wake from Deep Standby"
+msgstr "Derin beklemeden uyandır"
+
+msgid "Return to Standby After Import"
+msgstr "Bitince beklemeye dön"
+
+msgid "Skip During Active Recording"
+msgstr "Kayıt sırasında atla"
+
+msgid "Show OSD Popup on Completion"
+msgstr "Tamamlandığında OSD Bildirimi"
+
+msgid "OSD Notification Duration (sec)"
+msgstr "OSD Süresi (sn)"
+
+msgid "Streaming Fast Parser (Large XMLTV)"
+msgstr "Hızlı Akış Çözümleyici (Büyük XMLTV)"
+
+msgid "Incremental Delta Updates (Skip Unchanged)"
+msgstr "Artımlı Delta Güncelleme"
+
+msgid "Auto-Purge Expired Events (>24h)"
+msgstr "Eski programları temizle (>24s)"
+
+msgid "Multi-Thread Background Workers"
+msgstr "Arka Plan İş Parçacığı"
+
+msgid "Smart Fuzzy Channel Mapping"
+msgstr "Akıllı Kanal Eşleştirme"
+
+msgid "epg.dat Batch Commit Size"
+msgstr "epg.dat toplu boyut"
+
+msgid "Max Forecast Days"
+msgstr "Maksimum gün sayısı"
+
+msgid "Clear Old EPG Before Import"
+msgstr "Önce eski EPG temizle"
+
+msgid "Truncate Long Descriptions"
+msgstr "Uzun açıklamaları kısalt"
+
+msgid "GitHub Update Repository"
+msgstr "GitHub Güncelleme Deposu"
+
+msgid "Plugin Language"
+msgstr "Eklenti Dili"
+
+msgid "Satellites: %s"
+msgstr "Uydular: %s"
+
+msgid "Active EPG Channels: %d"
+msgstr "Aktif Kanallar: %d"
+
+msgid "Daily Auto-Sync: %02d:%02d"
+msgstr "Günlük Eşitleme: %02d:%02d"
+
+msgid "Engine: Delta + RAM (.gz/.xz/.zip) + %d Workers"
+msgstr "Motor: Delta + RAM + %d İş Parçacığı"
+
+msgid "Ready — Press Yellow to Import or INFO to Download Update"
+msgstr "Hazır — Güncelleme için Sarı veya INFO"
+
+msgid "Check desired bouquets with OK, press Green to Save or Yellow to Import"
+msgstr "OK ile seçin, Yeşil ile kaydedin, Sarı ile alın"
+
+msgid "Selected Bouquets: %d / %d\nEstimated Channels: %d / %d"
+msgstr "Buketler: %d / %d\nKanallar: %d / %d"
+
+msgid "Selected Channels: %d / %d (All Famous EPG Bouquets)"
+msgstr "Seçili Kanallar: %d / %d"
+
+msgid "No import statistics recorded yet"
+msgstr "Henüz istatistik yok"
+
+msgid "Updated: %d | Delta Skipped: %d | Purged: %d | %d ev/s"
+msgstr "Güncel: %d | Delta: %d | Temiz: %d | %d ev/s"
+
+msgid "Saved! %d active channels ready for EPG import."
+msgstr "Kaydedildi! %d kanal hazır."
+
+msgid "Importing EPG for %d selected channels..."
+msgstr "%d kanal için EPG alınıyor..."
+
+msgid "Starting satellite-aware streaming XMLTV import..."
+msgstr "Uydu uyumlu XMLTV aktarımı başlatılıyor..."
+
+msgid "Import already in progress..."
+msgstr "Aktarım zaten devam ediyor..."
+
+msgid "Completed: %d events in %.1fs (%d errors)"
+msgstr "Tamamlandı: %d program %.1fs (%d hata)"
+
+msgid "Checking GitHub for plugin & bouquet updates..."
+msgstr "GitHub güncellemeleri kontrol ediliyor..."
+
+msgid "Update downloaded successfully!\n%s"
+msgstr "Güncelleme indirildi!\n%s"
+
+msgid "Manual Import"
+msgstr "Şimdi Güncelle"
+
+msgid "Select Channels"
+msgstr "Kanalları Seç"
+
+msgid "Download Update"
+msgstr "Güncellemeyi İndir"
+
+msgid "Enable All Famous"
+msgstr "Tümünü Etkinleştir"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "No bouquets found in %s"
+msgstr "%s içinde buket bulunamadı"
+
+msgid "GitHub OTA: %s"
+msgstr "GitHub OTA: %s"
+
+msgid "GitHub Repo: %s"
+msgstr "GitHub Deposu: %s"
+
+msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
+msgstr "Buket seçimi, uydu eşitleme ve OTA güncellemeli Full-HD XMLTV EPG eklentisi"

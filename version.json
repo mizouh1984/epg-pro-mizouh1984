@@ -1,8 +1,8 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "released": "2026-12-09",
-  "ipk_url": "https://github.com/mizouh1984/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizou1984_2.8.0_all.ipk",
-  "channels_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizou1984/custom.channels.xml",
-  "sources_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizou1984/custom.sources.xml",
-  "changelog": "Renamed plugin to EPG PRO mizou1984, unified repository to mizouh1984/epg-pro-mizouh1984, and fixed OTA updates."
+  "ipk_url": "https://github.com/mizouh1984/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_2.9.0_all.ipk",
+  "channels_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.channels.xml",
+  "sources_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.sources.xml",
+  "changelog": "Renamed plugin to EPG PRO mizouh1984, switched to live epgshare01.online XMLTV feeds with SSL/mirror fallback, OpenPLi eEPGCache.importEvent writer, and full lamedb + bouquet channel auto-mapping."
 }
