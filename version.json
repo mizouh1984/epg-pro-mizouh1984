@@ -1,0 +1,8 @@
+{
+  "version": "2.7.0",
+  "released": "2026-12-09",
+  "ipk_url": "https://github.com/hamouzmizou/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_2.7.0_all.ipk",
+  "channels_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.channels.xml",
+  "sources_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.sources.xml",
+  "changelog": "Renamed plugin to epg-pro-mizouh1984, fixed OpenPLi/OpenATV launch crash, added SatelliteScanner (lamedb/satellites.xml), On-Zap EPG fetch, and Auto Self-Update."
+}

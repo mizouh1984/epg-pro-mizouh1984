@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: epg-pro-mizouh1984 2.7.0\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "epg-pro-mizouh1984 — Full HD Control Center"
+msgstr "epg-pro-mizouh1984 — Full HD Control Center"
+
+msgid "SELECT CHANNEL — Famous EPG Bouquets (Full HD)"
+msgstr "SELECT CHANNEL — Famous EPG Bouquets (Full HD)"
+
+msgid "Enable Daily Auto Update"
+msgstr "Enable Daily Auto Update"
+
+msgid "Daily Import Time"
+msgstr "Daily Import Time"
+
+msgid "Auto-Detect Receiver Satellites"
+msgstr "Auto-Detect Receiver Satellites"
+
+msgid "Auto-Fetch EPG On Channel Zap"
+msgstr "Auto-Fetch EPG On Channel Zap"
+
+msgid "Auto Self-Update Before Sync"
+msgstr "Auto Self-Update Before Sync"
+
+msgid "Show OSD Popup on Completion"
+msgstr "Show OSD Popup on Completion"
+
+msgid "Streaming Fast Parser (Large XMLTV)"
+msgstr "Streaming Fast Parser (Large XMLTV)"
+
+msgid "Manual Import"
+msgstr "Manual Import"
+
+msgid "Select Channels"
+msgstr "Select Channels"
+
+msgid "Download Update"
+msgstr "Download Update"
+
+msgid "Enable All Famous"
+msgstr "Enable All Famous"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Cancel"
+msgstr "Cancel"

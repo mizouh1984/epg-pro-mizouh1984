@@ -1,0 +1,9 @@
+Package: enigma2-plugin-extensions-epg-pro-mizouh1984
+Version: 2.7.0
+Description: Full-HD 1920x1080 epg-pro-mizouh1984 for Enigma2 with satellite auto-detection, on-zap EPG fetch, famous bouquets, and GitHub OTA self-updater
+Section: base
+Priority: optional
+Maintainer: mizouh1984
+Architecture: all
+Homepage: https://github.com
+Depends: enigma2
