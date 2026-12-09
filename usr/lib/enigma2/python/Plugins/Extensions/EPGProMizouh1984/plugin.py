@@ -32,7 +32,7 @@ from .ChannelSelector import ChannelSelectorScreen
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.10.1"
+PLUGIN_VERSION = "2.10.2"
 
 _DEFAULT_CLOCK_TS = int(time.mktime((2020, 1, 1, 4, 0, 0, 0, 0, -1)))
 _SAVED_LANG = read_saved_language("ar")
