@@ -32,9 +32,8 @@ from .ChannelSelector import ChannelSelectorScreen
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.10.0"
+PLUGIN_VERSION = "2.10.1"
 
-# Proper Enigma2 ConfigClock default as epoch timestamp (list [H, M] internally)
 _DEFAULT_CLOCK_TS = int(time.mktime((2020, 1, 1, 4, 0, 0, 0, 0, -1)))
 _SAVED_LANG = read_saved_language("ar")
 
@@ -154,10 +153,13 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self.skin = SKIN_FHD if self.desktop_w >= 1900 else SKIN_HD
 
         Screen.__init__(self, session)
-        # Unique skinName prevents OpenPLi global "Setup" skin from hiding widgets
         self.skinName = ["EPGProMizouh1984Settings"]
 
-        detected_sats = sorted(list(detect_installed_satellites()))
+        try:
+            raw_sats = detect_installed_satellites() or []
+            detected_sats = sorted(list(raw_sats))
+        except Exception:
+            detected_sats = []
         self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
 
         self["key_red"] = StaticText("")
@@ -186,7 +188,6 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self.refresh_ui_texts()
         self.buildMenu()
 
-        # Use distinct ActionMap key "epg_actions" at highest priority -3 so ConfigListScreen does not intercept Yellow/Blue
         self["epg_actions"] = ActionMap(
             ["SetupActions", "ColorActions", "EPGSelectActions"],
             {
@@ -228,7 +229,8 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             pass
         self.refreshStats()
         mgr = get_bg_import_manager(self.session)
-        if mgr.get_state().get("running"):
+        st = (mgr.get_state() or {}) if mgr else {}
+        if st.get("running"):
             self._watching_import = True
             self._ui_timer.start(350, False)
 
@@ -271,6 +273,8 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
                 import json
                 with open(stats_file, "r") as fp:
                     data = json.load(fp)
+                if not isinstance(data, dict):
+                    data = {}
                 self["stats_label"].setText(
                     _("Updated: %d | Delta Skipped: %d | Purged: %d | %d ev/s")
                     % (
@@ -297,7 +301,6 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             configfile.save()
         except Exception:
             pass
-        # Apply & persist selected plugin language immediately
         set_plugin_language(config.plugins.epg_pro_mizouh1984.language.value, persist=True)
         self.refresh_ui_texts()
         self.buildMenu()
@@ -357,7 +360,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         still_active = False
         if self._watching_import:
             mgr = get_bg_import_manager(self.session)
-            st = mgr.get_state()
+            st = (mgr.get_state() or {}) if mgr else {}
             try:
                 self["progress"].setValue(st.get("percent", 0))
             except Exception:
