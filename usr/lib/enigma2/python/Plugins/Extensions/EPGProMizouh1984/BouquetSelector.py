@@ -20,7 +20,7 @@ from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.10.0"
+PLUGIN_VERSION = "2.10.1"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
@@ -100,10 +100,13 @@ class BouquetSelectorScreen(Screen):
 
         Screen.__init__(self, session)
         self.open_settings_cb = open_settings_cb
-        # Unique skinName prevents OpenPLi/OpenATV global "Setup" skin from hiding self["list"]
         self.skinName = ["EPGProMizouh1984Bouquets"]
 
-        detected_sats = sorted(list(detect_installed_satellites()))
+        try:
+            raw_sats = detect_installed_satellites() or []
+            detected_sats = sorted(list(raw_sats))
+        except Exception:
+            detected_sats = []
         self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
 
         self["key_red"] = StaticText("")
@@ -155,6 +158,18 @@ class BouquetSelectorScreen(Screen):
         )
         self.onLayoutFinish.append(self.on_screen_ready)
 
+    def _get_safe_list_items(self):
+        if "list" not in self:
+            return []
+        raw_list = getattr(self["list"], "list", None) or self.entries or []
+        valid_items = []
+        for item in raw_list:
+            if isinstance(item, (list, tuple)) and len(item) > 0:
+                meta = item[0]
+                if isinstance(meta, (list, tuple)) and len(meta) >= 4:
+                    valid_items.append(item)
+        return valid_items
+
     def refresh_ui_texts(self):
         self.setTitle(_("EPG PRO mizouh1984 — Bouquets"))
         self["key_red"].setText(_("Cancel"))
@@ -179,14 +194,12 @@ class BouquetSelectorScreen(Screen):
         except Exception:
             pass
 
-        # Attach to an already-running background import if user reopened the plugin
         mgr = get_bg_import_manager(self.session)
-        st = mgr.get_state()
+        st = (mgr.get_state() or {}) if mgr else {}
         if st.get("running"):
             self._watching_import = True
             self._ui_timer.start(350, False)
 
-        # Automatic background startup update check (prompts user if GitHub has a newer version)
         if not self._startup_prompted and self._startup_check_state is None and self._update_state is None:
             self._startup_check_state = {"done": False, "has_update": False, "latest": PLUGIN_VERSION, "changelog": ""}
             updater = EPGUpdaterManager(
@@ -213,7 +226,6 @@ class BouquetSelectorScreen(Screen):
             self._ui_timer.stop()
         except Exception:
             pass
-        # Background import continues autonomously via global BackgroundImportManager + Live TV OSD popup
         self.close()
 
     def load_bouquets(self):
@@ -223,36 +235,40 @@ class BouquetSelectorScreen(Screen):
         bouquet_meta = {}
 
         if os.path.exists(CHANNELS_XML):
-            for event, elem in iterparse(CHANNELS_XML, events=("end",)):
-                if elem.tag == "channel":
-                    xmltv_id = elem.attrib.get("id", "")
-                    name = elem.attrib.get("name", xmltv_id)
-                    bouquet = elem.attrib.get("bouquet", "Famous EPG")
-                    sat = elem.attrib.get("sat", "")
-                    sref = (elem.text or "").strip()
-                    enabled = elem.attrib.get("enabled", "1") == "1"
-                    self.channel_records.append({
-                        "id": xmltv_id,
-                        "name": name,
-                        "bouquet": bouquet,
-                        "sat": sat,
-                        "sref": sref,
-                        "enabled": enabled,
-                    })
-                    if bouquet not in bouquet_meta:
-                        bouquet_order.append(bouquet)
-                        bouquet_meta[bouquet] = {
-                            "sats": [],
-                            "total": 0,
-                            "enabled_count": 0,
-                        }
-                    meta = bouquet_meta[bouquet]
-                    meta["total"] += 1
-                    if enabled:
-                        meta["enabled_count"] += 1
-                    if sat and sat not in meta["sats"]:
-                        meta["sats"].append(sat)
-                    elem.clear()
+            try:
+                for event, elem in iterparse(CHANNELS_XML, events=("end",)):
+                    if elem.tag == "channel":
+                        attrib = elem.attrib or {}
+                        xmltv_id = attrib.get("id", "")
+                        name = attrib.get("name", xmltv_id)
+                        bouquet = attrib.get("bouquet", "Famous EPG")
+                        sat = attrib.get("sat", "")
+                        sref = (elem.text or "").strip()
+                        enabled = attrib.get("enabled", "1") == "1"
+                        self.channel_records.append({
+                            "id": xmltv_id,
+                            "name": name,
+                            "bouquet": bouquet,
+                            "sat": sat,
+                            "sref": sref,
+                            "enabled": enabled,
+                        })
+                        if bouquet not in bouquet_meta:
+                            bouquet_order.append(bouquet)
+                            bouquet_meta[bouquet] = {
+                                "sats": [],
+                                "total": 0,
+                                "enabled_count": 0,
+                            }
+                        meta = bouquet_meta[bouquet]
+                        meta["total"] += 1
+                        if enabled:
+                            meta["enabled_count"] += 1
+                        if sat and sat not in meta["sats"]:
+                            meta["sats"].append(sat)
+                        elem.clear()
+            except Exception:
+                pass
 
         items = []
         for idx, b_name in enumerate(bouquet_order):
@@ -265,12 +281,13 @@ class BouquetSelectorScreen(Screen):
         return items
 
     def update_summary(self):
-        if "list" not in self or not self["list"].list:
+        valid_items = self._get_safe_list_items()
+        if not valid_items:
             self["bouquet_summary"].setText(_("No bouquets found in %s") % CHANNELS_XML)
             return
-        selected_bq = sum(1 for item in self["list"].list if item[0][3])
-        total_bq = len(self["list"].list)
-        selected_names = set(item[0][1] for item in self["list"].list if item[0][3])
+        selected_bq = sum(1 for item in valid_items if item[0][3])
+        total_bq = len(valid_items)
+        selected_names = set(item[0][1] for item in valid_items if item[0][3])
         active_ch = sum(
             1 for r in self.channel_records
             if r["bouquet"] in selected_names and (r["enabled"] or not self.initial_checked.get(r["bouquet"], False))
@@ -281,14 +298,19 @@ class BouquetSelectorScreen(Screen):
         )
 
     def toggle_current(self):
+        if not self._get_safe_list_items():
+            return
         self["list"].toggleSelection()
         self.update_summary()
 
     def toggle_all(self):
-        all_checked = all(bool(item[0][3]) for item in self["list"].list)
+        valid_items = self._get_safe_list_items()
+        if not valid_items:
+            return
+        all_checked = all(bool(item[0][3]) for item in valid_items)
         new_state = not all_checked
         rebuilt = []
-        for idx, item in enumerate(self["list"].list):
+        for idx, item in enumerate(valid_items):
             meta = item[0]
             rebuilt.append(SelectionEntryComponent(meta[0], meta[1], idx, new_state))
         self.entries = rebuilt
@@ -296,8 +318,9 @@ class BouquetSelectorScreen(Screen):
         self.update_summary()
 
     def write_bouquet_selection(self):
+        valid_items = self._get_safe_list_items()
         selected_map = {}
-        for item in self["list"].list:
+        for item in valid_items:
             b_name = item[0][1]
             selected_map[b_name] = bool(item[0][3])
 
@@ -386,7 +409,7 @@ class BouquetSelectorScreen(Screen):
 
         if self._watching_import:
             mgr = get_bg_import_manager(self.session)
-            st = mgr.get_state()
+            st = (mgr.get_state() or {}) if mgr else {}
             try:
                 self["progress"].setValue(st.get("percent", 0))
             except Exception:
@@ -438,7 +461,6 @@ class BouquetSelectorScreen(Screen):
             self.open_settings_cb(self.on_settings_closed)
 
     def on_settings_closed(self, *args):
-        # Refresh language & reload bouquets immediately after returning from Settings
         self.entries = self.load_bouquets()
         self["list"].setList(self.entries)
         self.refresh_ui_texts()
