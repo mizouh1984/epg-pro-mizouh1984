@@ -1,8 +1,8 @@
 {
   "version": "2.8.0",
   "released": "2026-12-09",
-  "ipk_url": "https://github.com/hamouzmizou/epg-pro-mizou1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizou1984_2.8.0_all.ipk",
-  "channels_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizou1984/main/etc/epg-pro-mizou1984/custom.channels.xml",
-  "sources_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizou1984/main/etc/epg-pro-mizou1984/custom.sources.xml",
-  "changelog": "Renamed plugin to EPG PRO mizou1984, opened Bouquet Selector on plugin entry with MENU opening Settings, and separated INFO Update button color/position."
+  "ipk_url": "https://github.com/mizouh1984/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizou1984_2.8.0_all.ipk",
+  "channels_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizou1984/custom.channels.xml",
+  "sources_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizou1984/custom.sources.xml",
+  "changelog": "Renamed plugin to EPG PRO mizou1984, unified repository to mizouh1984/epg-pro-mizouh1984, and fixed OTA updates."
 }
