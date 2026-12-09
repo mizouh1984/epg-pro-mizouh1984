@@ -1,0 +1,96 @@
+name: Build & Publish EPG Pro Release
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'index.html'
+      - 'docs/**'
+      - '.github/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Extract Version & Metadata
+        id: meta
+        run: |
+          # البحث التلقائي عن الإصدار داخل الكود أو استخدام تاريخ اليوم
+          VER=$(grep -rhoE 'VERSION\s*=\s*["'\''][0-9]+\.[0-9]+(\.[0-9]+)?["'\'']' . 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)
+          if [ -z "$VER" ]; then
+            VER="1.0.$(date +%Y%m%d%H%M)"
+          fi
+          echo "version=$VER" >> $GITHUB_OUTPUT
+          echo "tag=v$VER" >> $GITHUB_OUTPUT
+
+      - name: Build IPK, DEB and TAR.GZ Packages
+        run: |
+          VER="${{ steps.meta.outputs.version }}"
+          PKG_NAME="enigma2-plugin-extensions-epg-pro-mizouh1984"
+          PLUGIN_DIR="usr/lib/enigma2/python/Plugins/Extensions/EPGPro"
+
+          mkdir -p build_ipk/$PLUGIN_DIR build_ipk/CONTROL
+          mkdir -p build_deb/$PLUGIN_DIR build_deb/DEBIAN
+          mkdir -p dist
+
+          # نسخ ملفات الإضافة (مع استثناء ملفات الموقع و Git)
+          rsync -av --exclude='.git*' --exclude='build_*' --exclude='dist' --exclude='index.html' --exclude='README.md' --exclude='installer.sh' ./ build_ipk/$PLUGIN_DIR/
+          cp -r build_ipk/$PLUGIN_DIR/* build_deb/$PLUGIN_DIR/
+
+          # إنشاء ملف CONTROL لحزمة IPK
+          cat <<EOF > build_ipk/CONTROL/control
+          Package: $PKG_NAME
+          Version: $VER
+          Section: misc
+          Priority: optional
+          Architecture: all
+          Maintainer: mizouh1984
+          Description: EPG Pro mizouh1984 - Advanced EPG Importer for Enigma2
+          EOF
+
+          # إنشاء ملف control لحزمة DEB
+          cat <<EOF > build_deb/DEBIAN/control
+          Package: $PKG_NAME
+          Version: $VER
+          Section: misc
+          Priority: optional
+          Architecture: all
+          Maintainer: mizouh1984
+          Description: EPG Pro mizouh1984 - Advanced EPG Importer for Enigma2
+          EOF
+
+          # بناء حزمة .ipk
+          tar -czf build_ipk/control.tar.gz -C build_ipk/CONTROL .
+          tar -czf build_ipk/data.tar.gz -C build_ipk usr
+          echo "2.0" > build_ipk/debian-binary
+          ar -r "dist/${PKG_NAME}_${VER}_all.ipk" build_ipk/debian-binary build_ipk/control.tar.gz build_ipk/data.tar.gz
+
+          # بناء حزمة .deb
+          dpkg-deb --build build_deb "dist/${PKG_NAME}_${VER}_all.deb"
+
+          # بناء أرشيف .tar.gz للتركيب اليدوي
+          tar -czf "dist/${PKG_NAME}_${VER}_all.tar.gz" -C build_ipk usr
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "EPG Pro mizouh1984 ${{ steps.meta.outputs.tag }}"
+          body: |
+            ### التحديث التلقائي لإضافة EPG Pro mizouh1984 (${{ steps.meta.outputs.tag }})
+            - تم بناء الحزم تلقائياً بصيغ `.ipk` و `.deb` و `.tar.gz`.
+            - للتثبيت أو التحديث المباشر عبر Telnet/SSH:
+            ```bash
+            wget -qO- [https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/installer.sh](https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/installer.sh) | sh
+            ```
+          files: dist/*
+          draft: false
+          prerelease: false
