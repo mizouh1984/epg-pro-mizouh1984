@@ -23,7 +23,6 @@ jobs:
       - name: Extract Version & Metadata
         id: meta
         run: |
-          # قراءة الإصدار من CONTROL/control أو version.json أو كود البايثون
           VER=$(grep -i '^Version:' CONTROL/control 2>/dev/null | awk '{print $2}' | tr -d '\r' || true)
           if [ -z "$VER" ] && [ -f version.json ]; then
             VER=$(grep -oE '"version"\s*:\s*"[^"]+"' version.json | head -n1 | cut -d'"' -f4 || true)
@@ -32,7 +31,7 @@ jobs:
             VER=$(grep -rhoE 'VERSION\s*=\s*["'\''][0-9]+\.[0-9]+(\.[0-9]+)?["'\'']' usr/ 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)
           fi
           if [ -z "$VER" ]; then
-            VER="2.8.0"
+            VER="2.10.0"
           fi
           echo "version=$VER" >> $GITHUB_OUTPUT
           echo "tag=v$VER" >> $GITHUB_OUTPUT
@@ -44,14 +43,12 @@ jobs:
 
           mkdir -p build_ipk build_deb/DEBIAN dist
 
-          # نسخ المجلدات الفعلية للمستودع مباشرة دون تكرار المسار
           cp -r usr build_ipk/
           [ -d etc ] && cp -r etc build_ipk/
 
           cp -r usr build_deb/
           [ -d etc ] && cp -r etc build_deb/
 
-          # تجهيز مجلد CONTROL لحزمة IPK
           if [ -d CONTROL ]; then
             cp -r CONTROL build_ipk/
             sed -i "s/^Version:.*/Version: $VER/" build_ipk/CONTROL/control
@@ -59,30 +56,19 @@ jobs:
             sed -i "s/^Version:.*/Version: $VER/" build_deb/DEBIAN/control
           else
             mkdir -p build_ipk/CONTROL
-            cat <<EOF > build_ipk/CONTROL/control
-          Package: $PKG_NAME
-          Version: $VER
-          Section: misc
-          Priority: optional
-          Architecture: all
-          Maintainer: mizouh1984
-          Description: EPG Pro mizouh1984 - Advanced EPG Importer for Enigma2
-          EOF
+            printf "Package: %s\nVersion: %s\nSection: misc\nPriority: optional\nArchitecture: all\nMaintainer: mizouh1984\nDescription: EPG Pro mizouh1984 - Advanced EPG Importer for Enigma2\n" "$PKG_NAME" "$VER" > build_ipk/CONTROL/control
             cp build_ipk/CONTROL/control build_deb/DEBIAN/control
           fi
 
-          # ضبط الصلاحيات وبناء حزمة .ipk
           chmod -R 755 build_ipk/CONTROL
           tar -czf build_ipk/control.tar.gz -C build_ipk/CONTROL .
           tar -czf build_ipk/data.tar.gz -C build_ipk usr $([ -d build_ipk/etc ] && echo "etc")
           echo "2.0" > build_ipk/debian-binary
           ar -r "dist/${PKG_NAME}_${VER}_all.ipk" build_ipk/debian-binary build_ipk/control.tar.gz build_ipk/data.tar.gz
 
-          # بناء حزمة .deb
           chmod -R 755 build_deb/DEBIAN
           dpkg-deb --build build_deb "dist/${PKG_NAME}_${VER}_all.deb"
 
-          # بناء أرشيف .tar.gz للتركيب اليدوي
           tar -czf "dist/${PKG_NAME}_${VER}_all.tar.gz" -C build_ipk usr $([ -d build_ipk/etc ] && echo "etc")
 
       - name: Publish GitHub Release
@@ -94,7 +80,7 @@ jobs:
             ### التحديث التلقائي لإضافة EPG Pro mizouh1984 (${{ steps.meta.outputs.tag }})
             - تم بناء الحزم تلقائياً بصيغ `.ipk` و `.deb` و `.tar.gz`.
             - للتثبيت أو التحديث المباشر عبر Telnet/SSH:
-            ```bash
+            ```sh
             wget -qO- [https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/installer.sh](https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/installer.sh) | sh
             ```
           files: dist/*
