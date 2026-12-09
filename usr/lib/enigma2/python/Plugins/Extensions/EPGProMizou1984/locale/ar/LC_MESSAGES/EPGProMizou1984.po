@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: EPG PRO mizou1984 2.8.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "EPG PRO mizou1984 — Bouquets"
+msgstr "EPG PRO mizou1984 — اختيار الباقات"
+
+msgid "EPG PRO mizou1984 — Settings"
+msgstr "EPG PRO mizou1984 — الإعدادات"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "MENU: Settings"
+msgstr "MENU : الإعدادات"
+
+msgid "INFO: Download Update"
+msgstr "INFO : تحميل التحديث"
+
+msgid "Select EPG Bouquets (OK to check/uncheck)"
+msgstr "اختر باقات دليل البرامج (OK للتحديد أو الإلغاء)"
+
+msgid "Press MENU to open EPG Settings & Performance"
+msgstr "اضغط زر MENU لفتح قائمة الإعدادات والأداء"
+
+msgid "Save Bouquets"
+msgstr "حفظ الباقات"
+
+msgid "Import Now"
+msgstr "جلب الدليل الآن"
+
+msgid "Toggle All"
+msgstr "تحديد / إلغاء الكل"
+
+msgid "Channels List"
+msgstr "قائمة القنوات"
+
+msgid "Save & Load All"
+msgstr "حفظ وتحميل الكل"
+
+msgid "SELECT CHANNEL — Famous EPG Bouquets (Full HD)"
+msgstr "اختيار القنوات — الباقات المشهورة (Full HD)"
+
+msgid "Enable Daily Auto Update"
+msgstr "تفعيل التحديث التلقائي اليومي"
+
+msgid "Daily Import Time"
+msgstr "وقت التحديث اليومي"
+
+msgid "Auto-Detect Receiver Satellites"
+msgstr "جلب الدليل حسب أقمار الجهاز تلقائياً"
+
+msgid "Auto-Fetch EPG On Channel Zap"
+msgstr "تحميل الدليل تلقائياً عند الضغط على القناة"
+
+msgid "Auto Self-Update Before Sync"
+msgstr "تحديث البلوجن تلقائياً قبل المزامنة"
+
+msgid "Repeat Interval (hours, 0=daily)"
+msgstr "التكرار (بالساعات، 0 = يومياً)"
+
+msgid "Wake from Deep Standby"
+msgstr "الإيقاظ من وضع السكون العميق"
+
+msgid "Return to Standby After Import"
+msgstr "العودة للسكون بعد اكتمال التحديث"
+
+msgid "Skip During Active Recording"
+msgstr "تأجيل التحديث أثناء التسجيل"
+
+msgid "Show OSD Popup on Completion"
+msgstr "إظهار تنبيه على الشاشة عند الاكتمال"
+
+msgid "OSD Notification Duration (sec)"
+msgstr "مدة ظهور التنبيه (بالثواني)"
+
+msgid "Streaming Fast Parser (Large XMLTV)"
+msgstr "محلل التدفق السريع للملفات الكبيرة"
+
+msgid "Incremental Delta Updates (Skip Unchanged)"
+msgstr "التحميل التدريجي الذكي (Delta)"
+
+msgid "Auto-Purge Expired Events (>24h)"
+msgstr "تنظيف البرامج القديمة (>24 ساعة) تلقائياً"
+
+msgid "Multi-Thread Background Workers"
+msgstr "عدد خيوط المعالجة المتعددة"
+
+msgid "Smart Fuzzy Channel Mapping"
+msgstr "المطابقة الذكية للقنوات (Fuzzy)"
+
+msgid "epg.dat Batch Commit Size"
+msgstr "حجم دفعة الحفظ في epg.dat"
+
+msgid "Max Forecast Days"
+msgstr "أقصى عدد أيام دليل البرامج"
+
+msgid "Clear Old EPG Before Import"
+msgstr "مسح الدليل القديم قبل الاستيراد"
+
+msgid "Truncate Long Descriptions"
+msgstr "اختصار الأوصاف الطويلة للبرامج"
+
+msgid "GitHub Update Repository"
+msgstr "مستودع التحديثات على GitHub"
+
+msgid "Plugin Language"
+msgstr "لغة البلوجن"
+
+msgid "Satellites: %s"
+msgstr "الأقمار المكتشفة: %s"
+
+msgid "Active EPG Channels: %d"
+msgstr "القنوات النشطة: %d"
+
+msgid "Daily Auto-Sync: %02d:%02d"
+msgstr "التحديث اليومي التلقائي: %02d:%02d"
+
+msgid "Engine: Delta + RAM (.gz/.xz/.zip) + %d Workers"
+msgstr "المحرك: Delta + الذاكرة + %d مسارات"
+
+msgid "Ready — Press Yellow to Import or INFO to Download Update"
+msgstr "جاهز — اضغط الأصفر للجلب الآن أو INFO للتحديث"
+
+msgid "Check desired bouquets with OK, press Green to Save or Yellow to Import"
+msgstr "حدد الباقات بـ OK ثم اضغط الأخضر للحفظ أو الأصفر للجلب"
+
+msgid "Selected Bouquets: %d / %d\nEstimated Channels: %d / %d"
+msgstr "الباقات المختارة: %d / %d\nعدد القنوات: %d / %d"
+
+msgid "Selected Channels: %d / %d (All Famous EPG Bouquets)"
+msgstr "القنوات المحددة: %d / %d (كل الباقات المشهورة)"
+
+msgid "No import statistics recorded yet"
+msgstr "لا توجد إحصائيات مسجلة بعد"
+
+msgid "Updated: %d | Delta Skipped: %d | Purged: %d | %d ev/s"
+msgstr "محدث: %d | متخطى: %d | منظف: %d | %d ب/ث"
+
+msgid "Saved! %d active channels ready for EPG import."
+msgstr "تم الحفظ! %d قناة جاهزة لجلب الدليل."
+
+msgid "Importing EPG for %d selected channels..."
+msgstr "جاري جلب دليل البرامج لـ %d قناة..."
+
+msgid "Starting satellite-aware streaming XMLTV import..."
+msgstr "جاري بدء استيراد XMLTV حسب أقمار الجهاز..."
+
+msgid "Import already in progress..."
+msgstr "عملية الاستيراد جارية بالفعل..."
+
+msgid "Completed: %d events in %.1fs (%d errors)"
+msgstr "اكتمل: %d برنامج في %.1f ث (%d أخطاء)"
+
+msgid "Checking GitHub for plugin & bouquet updates..."
+msgstr "جاري فحص التحديثات من GitHub..."
+
+msgid "Update downloaded successfully!\n%s"
+msgstr "تم تحميل التحديث بنجاح!\n%s"
+
+msgid "Manual Import"
+msgstr "جلب الدليل الآن"
+
+msgid "Select Channels"
+msgstr "اختيار القنوات"
+
+msgid "Download Update"
+msgstr "تحميل التحديث"
+
+msgid "Enable All Famous"
+msgstr "تحديد كل الباقات المشهورة"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "No bouquets found in %s"
+msgstr "لم يتم العثور على باقات في %s"
+
+msgid "GitHub OTA: %s"
+msgstr "تحديثات GitHub: %s"
+
+msgid "GitHub Repo: %s"
+msgstr "مستودع GitHub: %s"
+
+msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
+msgstr "جلب دليل البرامج الإلكتروني Full-HD مع قائمة الباقات ومزامنة الأقمار والتحديث التلقائي"

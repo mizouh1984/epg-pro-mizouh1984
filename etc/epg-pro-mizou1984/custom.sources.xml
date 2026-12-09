@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sources>
+  <sourcecat sourcecatname="EPG PRO mizou1984 — Satellite-Aware XMLTV Feeds">
+    <source type="gz" sat="7.0W" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Nilesat 7.0W &amp; Badr 26.0E (beIN / MBC / SSC / OSN / AD)</description>
+      <url>https://epg.share-xmltv.org/nilesat/arabia_full.xml.gz</url>
+    </source>
+    <source type="gz" sat="25.5E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Es&apos;hailSat 25.5E (beIN Sports / Al Jazeera / Alkass)</description>
+      <url>https://epg.share-xmltv.org/nilesat/eshail_255e.xml.gz</url>
+    </source>
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E France (Canal+ / TNT / OCS)</description>
+      <url>https://epg.share-xmltv.org/europe/france_canal.xml.gz</url>
+    </source>
+    <source type="xz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E Germany (Sky DE / ARD / ZDF / DAZN)</description>
+      <url>https://epg.share-xmltv.org/europe/germany_sky.xml.xz</url>
+    </source>
+    <source type="gz" sat="13.0E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Hotbird 13.0E Italy (Sky Italia / RAI / Mediaset)</description>
+      <url>https://epg.share-xmltv.org/europe/italy_hotbird.xml.gz</url>
+    </source>
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E Spain (Movistar+ / LaLiga / TDT)</description>
+      <url>https://epg.share-xmltv.org/europe/spain_movistar.xml.gz</url>
+    </source>
+    <source type="gz" sat="28.2E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Astra 28.2E UK (Sky UK / BBC / ITV / TNT Sports)</description>
+      <url>https://epg.share-xmltv.org/europe/uk_28e.xml.gz</url>
+    </source>
+    <source type="gz" sat="42.0E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Turksat 42.0E (Digitürk / TRT / D-Smart)</description>
+      <url>https://epg.share-xmltv.org/turkey/turksat_42e.xml.gz</url>
+    </source>
+    <source type="gz" sat="13.0E" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="1">
+      <description>Hotbird 13.0E Poland (Polsat Box / Canal+ PL)</description>
+      <url>https://epg.share-xmltv.org/europe/poland_13e.xml.gz</url>
+    </source>
+    <source type="xml" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizou1984/custom.channels.xml" enabled="0">
+      <description>Local USB / HDD Custom XMLTV</description>
+      <url>/media/hdd/epg/custom_local.xml</url>
+    </source>
+  </sourcecat>
+</sources>
