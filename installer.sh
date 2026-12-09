@@ -9,60 +9,60 @@ API_URL="https://api.github.com/repos/$REPO/releases/latest"
 TMP_DIR="/tmp"
 
 echo "=================================================="
-echo "   EPG Pro mizouh1984 - جاري جلب أحدث إصدار..."
+echo "   EPG Pro mizouh1984 - Checking latest release..."
 echo "=================================================="
 
-# التحقق من نوع النظام (OE2.0/Python vs DreamOS)
+# Check package manager type (OE2.0/Python vs DreamOS)
 if [ -f /usr/bin/dpkg ]; then
     EXT="deb"
 else
     EXT="ipk"
 fi
 
-# جلب بيانات آخر إصدار من GitHub API
-RELEASE_DATA=$(wget -qO- "$API_URL" 2>/dev/null || curl -sL "$API_URL" 2>/dev/null)
+# Fetch latest release info from GitHub API
+RELEASE_DATA=$(curl -skL "$API_URL" 2>/dev/null || wget --no-check-certificate -qO- "$API_URL" 2>/dev/null)
 
 if [ -z "$RELEASE_DATA" ]; then
-    echo "[خطأ] تعذر الاتصال بـ GitHub. تحقق من اتصال الإنترنت."
+    echo "[ERROR] Cannot reach GitHub. Check your internet connection."
     exit 1
 fi
 
-# استخراج رقم الإصدار ورابط التحميل المباشر تلقائياً
+# Extract version tag and direct download URL automatically
 LATEST_TAG=$(echo "$RELEASE_DATA" | grep -m1 '"tag_name":' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
 DOWNLOAD_URL=$(echo "$RELEASE_DATA" | grep -oE "\"browser_download_url\": *\"[^\"]+\.$EXT\"" | head -n1 | sed -E 's/.*"browser_download_url": *"([^"]+)".*/\1/')
 
 if [ -z "$DOWNLOAD_URL" ]; then
-    echo "[تنبيه] لم يتم العثور على حزمة بصيغة .$EXT في الإصدار $LATEST_TAG."
+    echo "[WARNING] No .$EXT package found in release $LATEST_TAG."
     exit 1
 fi
 
 FILE_NAME=$(basename "$DOWNLOAD_URL")
 TARGET_FILE="$TMP_DIR/$FILE_NAME"
 
-echo "[*] الإصدار المكتشف: $LATEST_TAG"
-echo "[*] جاري التحميل المباشر: $FILE_NAME"
+echo "[*] Latest Version: $LATEST_TAG"
+echo "[*] Downloading: $FILE_NAME"
 
-# تحميل الحزمة
-wget -q --show-progress -O "$TARGET_FILE" "$DOWNLOAD_URL" 2>/dev/null || curl -L -o "$TARGET_FILE" "$DOWNLOAD_URL"
+# Download the package
+curl -skL -o "$TARGET_FILE" "$DOWNLOAD_URL" 2>/dev/null || wget --no-check-certificate -q -O "$TARGET_FILE" "$DOWNLOAD_URL"
 
-if [ ! -f "$TARGET_FILE" ]; then
-    echo "[خطأ] فشل تحميل ملف التحديث."
+if [ ! -s "$TARGET_FILE" ]; then
+    echo "[ERROR] Failed to download the update package."
     exit 1
 fi
 
-echo "[*] جاري التثبيت..."
+echo "[*] Installing package..."
 if [ "$EXT" = "deb" ]; then
     dpkg -i "$TARGET_FILE"
     apt-get update && apt-get install -f -y
 else
-    opkg install --force-overwrite "$TARGET_FILE"
+    opkg install --force-overwrite --force-reinstall "$TARGET_FILE"
 fi
 
-# تنظيف الملفات المؤقتة
+# Clean up temporary files
 rm -f "$TARGET_FILE"
 
 echo "=================================================="
-echo "   تم تثبيت/تحديث EPG Pro ($LATEST_TAG) بنجاح!"
-echo "   يرجى إعادة تشغيل واجهة Enigma2 (GUI)."
+echo "   EPG Pro ($LATEST_TAG) Installed Successfully!"
+echo "   Please Restart Enigma2 GUI."
 echo "=================================================="
 exit 0
