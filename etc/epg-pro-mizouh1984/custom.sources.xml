@@ -45,5 +45,25 @@
       <description>Saudi &amp; Gulf 26.0E/7.0W (MBC Masr / Iraq / Drama / Shahid)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz</url>
     </source>
+    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E Croatia (MAXtv / Arena Sport HR / HRT / Nova / RTL)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_HR1.xml.gz</url>
+    </source>
+    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E Albania (DigitAlb / SuperSport / Klan / RTSH)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_AL1.xml.gz</url>
+    </source>
+    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E Serbia &amp; Balkans (Total TV / Pink / Arena Premium / RTS)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_RS1.xml.gz</url>
+    </source>
+    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E Slovakia &amp; CZ (AntikSat / Orange / JOJ / Jednotka)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_SK1.xml.gz</url>
+    </source>
+    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E Romania (Freesat RO / PRO TV / Digi Sport / TVR)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz</url>
+    </source>
   </sourcecat>
 </sources>

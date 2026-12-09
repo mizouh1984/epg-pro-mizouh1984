@@ -42,6 +42,8 @@ NAMESPACE_SAT_MAP = {
     "00C00000": "19.2E",
     "1A40000": "42.0E",
     "01A40000": "42.0E",
+    "A00000": "16.0E",
+    "00A00000": "16.0E",
 }
 
 
@@ -122,5 +124,5 @@ def detect_installed_satellites():
             pass
 
     if not detected:
-        return set(["7.0W", "25.5E", "26.0E", "13.0E", "19.2E", "28.2E", "42.0E"])
+        return set(["7.0W", "25.5E", "26.0E", "13.0E", "19.2E", "28.2E", "42.0E", "16.0E"])
     return detected

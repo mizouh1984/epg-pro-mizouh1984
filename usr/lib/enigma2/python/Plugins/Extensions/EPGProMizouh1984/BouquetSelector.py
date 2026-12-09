@@ -16,11 +16,11 @@ from Components.Label import Label
 from Components.ProgressBar import ProgressBar
 from Components.config import config
 from . import _, set_plugin_language
-from .EPGImport import EPGImportEngine
+from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.9.0"
+PLUGIN_VERSION = "2.10.0"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
@@ -104,7 +104,7 @@ class BouquetSelectorScreen(Screen):
         self.skinName = ["EPGProMizouh1984Bouquets"]
 
         detected_sats = sorted(list(detect_installed_satellites()))
-        self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E"
+        self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
 
         self["key_red"] = StaticText("")
         self["key_green"] = StaticText("")
@@ -125,9 +125,10 @@ class BouquetSelectorScreen(Screen):
 
         self.channel_records = []
         self.initial_checked = {}
-        self._engine = None
-        self._import_state = None
+        self._watching_import = False
         self._update_state = None
+        self._startup_check_state = None
+        self._startup_prompted = False
 
         self._ui_timer = eTimer()
         self._ui_timer.callback.append(self._poll_async_tasks)
@@ -178,11 +179,41 @@ class BouquetSelectorScreen(Screen):
         except Exception:
             pass
 
+        # Attach to an already-running background import if user reopened the plugin
+        mgr = get_bg_import_manager(self.session)
+        st = mgr.get_state()
+        if st.get("running"):
+            self._watching_import = True
+            self._ui_timer.start(350, False)
+
+        # Automatic background startup update check (prompts user if GitHub has a newer version)
+        if not self._startup_prompted and self._startup_check_state is None and self._update_state is None:
+            self._startup_check_state = {"done": False, "has_update": False, "latest": PLUGIN_VERSION, "changelog": ""}
+            updater = EPGUpdaterManager(
+                repo=config.plugins.epg_pro_mizouh1984.github_repo.value,
+                branch="main",
+                current_version=PLUGIN_VERSION,
+            )
+            updater.check_version_async(on_result=self._bg_version_check_done)
+            self._ui_timer.start(350, False)
+
+    def _bg_version_check_done(self, has_update, latest, changelog, err_msg):
+        if self._startup_check_state is not None:
+            self._startup_check_state["has_update"] = bool(has_update)
+            self._startup_check_state["latest"] = str(latest or PLUGIN_VERSION)
+            self._startup_check_state["changelog"] = str(changelog or "")
+            self._startup_check_state["done"] = True
+
+    def _on_startup_update_confirm(self, confirmed):
+        if confirmed:
+            self.download_update()
+
     def close_screen(self):
         try:
             self._ui_timer.stop()
         except Exception:
             pass
+        # Background import continues autonomously via global BackgroundImportManager + Live TV OSD popup
         self.close()
 
     def load_bouquets(self):
@@ -316,38 +347,54 @@ class BouquetSelectorScreen(Screen):
     def save_and_import(self):
         count = self.write_bouquet_selection()
         self.update_summary()
-        if self._engine and self._engine.is_running:
+        mgr = get_bg_import_manager(self.session)
+        started, _msg = mgr.start_import(session=self.session)
+        if not started:
             self["status_label"].setText(_("Import already in progress..."))
+            self._watching_import = True
+            self._ui_timer.start(350, False)
             return
-        self["status_label"].setText(_("Importing EPG for %d selected channels...") % count)
-        self._import_state = {"percent": 5, "msg": _("Importing EPG for %d selected channels...") % count, "done": False, "summary": None}
-        self._engine = EPGImportEngine(
-            on_progress=self._bg_on_progress,
-            on_complete=self._bg_on_complete,
-        )
-        self._engine.start_async()
-        self._ui_timer.start(250, False)
-
-    def _bg_on_progress(self, percent, message):
-        if self._import_state is not None:
-            self._import_state["percent"] = int(percent)
-            self._import_state["msg"] = str(message)
-
-    def _bg_on_complete(self, summary):
-        if self._import_state is not None:
-            self._import_state["percent"] = 100
-            self._import_state["summary"] = summary
-            self._import_state["done"] = True
+        self._watching_import = True
+        self["status_label"].setText(_("Background import started for %d channels (you may exit safely)...") % count)
+        self["progress"].setValue(5)
+        self._ui_timer.start(350, False)
 
     def _poll_async_tasks(self):
         still_active = False
-        if self._import_state is not None:
-            st = self._import_state
+
+        if self._startup_check_state is not None:
+            chk = self._startup_check_state
+            if chk["done"]:
+                self._startup_check_state = None
+                if chk["has_update"] and not self._startup_prompted:
+                    self._startup_prompted = True
+                    latest = chk["latest"]
+                    changelog = chk.get("changelog", "")
+                    short_log = (changelog[:140] + "...") if len(changelog) > 140 else changelog
+                    self["update_status"].setText(_("New update v%s available! Press INFO to update.") % latest)
+                    prompt_msg = _(
+                        "New update available: v%s (current: v%s)\n%s\n\nDo you want to update now?"
+                    ) % (latest, PLUGIN_VERSION, short_log)
+                    self.session.openWithCallback(
+                        self._on_startup_update_confirm,
+                        MessageBox,
+                        prompt_msg,
+                        MessageBox.TYPE_YESNO,
+                    )
+            else:
+                still_active = True
+
+        if self._watching_import:
+            mgr = get_bg_import_manager(self.session)
+            st = mgr.get_state()
             try:
-                self["progress"].setValue(st["percent"])
+                self["progress"].setValue(st.get("percent", 0))
             except Exception:
                 pass
-            if st["done"]:
+            if st.get("running"):
+                self["status_label"].setText(st.get("msg", ""))
+                still_active = True
+            elif st.get("done"):
                 summary = st.get("summary") or {}
                 done_msg = _("Completed: %d events in %.1fs (%d errors)") % (
                     summary.get("events", 0),
@@ -355,11 +402,11 @@ class BouquetSelectorScreen(Screen):
                     summary.get("errors", 0),
                 )
                 self["status_label"].setText(done_msg)
-                self._import_state = None
-                self.session.open(MessageBox, done_msg, MessageBox.TYPE_INFO, timeout=6)
+                self._watching_import = False
+                mgr.consume_ui_completion()
+                self.session.open(MessageBox, done_msg, MessageBox.TYPE_INFO, timeout=8)
             else:
-                self["status_label"].setText(st["msg"])
-                still_active = True
+                self._watching_import = False
 
         if self._update_state is not None:
             ust = self._update_state
@@ -408,7 +455,7 @@ class BouquetSelectorScreen(Screen):
             on_status=self._bg_upd_status,
             on_done=self._bg_upd_done,
         )
-        self._ui_timer.start(250, False)
+        self._ui_timer.start(350, False)
 
     def _bg_upd_status(self, msg):
         if self._update_state is not None:

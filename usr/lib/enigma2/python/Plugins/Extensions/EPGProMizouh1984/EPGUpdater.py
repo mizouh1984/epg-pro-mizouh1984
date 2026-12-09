@@ -13,10 +13,25 @@ except ImportError:
 from .EPGImport import setup_logger, _urlopen_compat
 
 
+def _parse_ver(v):
+    try:
+        return tuple(int(x) for x in str(v or "0").strip().lstrip("vV").split(".") if x.isdigit())
+    except Exception:
+        return (0,)
+
+
+def is_newer_version(latest, current):
+    lt = _parse_ver(latest)
+    ct = _parse_ver(current)
+    if lt and ct:
+        return lt > ct
+    return bool(latest and str(latest).strip() != str(current).strip())
+
+
 class EPGUpdaterManager(object):
     """Downloads latest .ipk and famous EPG channel updates directly from GitHub."""
 
-    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="2.9.0"):
+    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="2.10.0"):
         self.repo = (repo or "mizouh1984/epg-pro-mizouh1984").strip("/")
         self.branch = branch
         self.current_version = current_version
@@ -25,6 +40,26 @@ class EPGUpdaterManager(object):
 
     def get_version_url(self):
         return "https://raw.githubusercontent.com/%s/%s/version.json" % (self.repo, self.branch)
+
+    def check_version_async(self, on_result=None):
+        def worker():
+            try:
+                req = Request(self.get_version_url(), headers=self._headers)
+                resp = _urlopen_compat(req, timeout=8)
+                meta = json.loads(resp.read().decode("utf-8"))
+                latest = meta.get("version", self.current_version)
+                changelog = meta.get("changelog", "")
+                has_upd = is_newer_version(latest, self.current_version)
+                if on_result:
+                    on_result(has_upd, latest, changelog, "")
+            except Exception as exc:
+                self.logger.info("Startup OTA version check skipped: %s", exc)
+                if on_result:
+                    on_result(False, self.current_version, "", str(exc))
+
+        t = threading.Thread(target=worker)
+        t.daemon = True
+        t.start()
 
     def check_and_install_async(self, on_status=None, on_done=None):
         def worker():

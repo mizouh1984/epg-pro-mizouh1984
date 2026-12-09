@@ -36,10 +36,14 @@ try:
 except ImportError:
     from xml.etree.ElementTree import iterparse
 
-from enigma import eEPGCache, eServiceReference
+from enigma import eEPGCache, eServiceReference, eTimer
 from Components.config import config
+from Tools import Notifications
+from Screens.MessageBox import MessageBox
+from . import _
 from .SatelliteScanner import detect_installed_satellites, detect_sat_from_service_ref
 from .SmartMapper import (
+    build_receiver_index,
     load_manual_mappings,
     load_receiver_bouquet_channels,
     fuzzy_resolve_all_service_refs,
@@ -62,6 +66,11 @@ FALLBACK_MIRRORS = {
     "epg_ripper_UK1.xml.gz": "https://www.open-epg.com/files/unitedkingdom.xml.gz",
     "epg_ripper_TR1.xml.gz": "https://www.open-epg.com/files/turkey.xml.gz",
     "epg_ripper_PL1.xml.gz": "https://www.open-epg.com/files/poland.xml.gz",
+    "epg_ripper_HR1.xml.gz": "https://www.open-epg.com/files/croatia.xml.gz",
+    "epg_ripper_AL1.xml.gz": "https://www.open-epg.com/files/albania.xml.gz",
+    "epg_ripper_RS1.xml.gz": "https://www.open-epg.com/files/serbia.xml.gz",
+    "epg_ripper_SK1.xml.gz": "https://www.open-epg.com/files/slovakia.xml.gz",
+    "epg_ripper_RO1.xml.gz": "https://www.open-epg.com/files/romania.xml.gz",
 }
 
 
@@ -75,7 +84,7 @@ def _native_s(val):
     return str(val) if val is not None else ""
 
 
-def _urlopen_compat(req, timeout=30):
+def _urlopen_compat(req, timeout=15):
     try:
         return urlopen(req, timeout=timeout)
     except Exception as exc:
@@ -168,7 +177,6 @@ class EPGImportEngine(object):
                 pass
         for k in stale_keys:
             del events[k]
-        # Clean stale EPG events older than 24h in Enigma2 cache if supported
         try:
             if hasattr(self.epgcache, "cleanLoop"):
                 self.epgcache.cleanLoop()
@@ -178,7 +186,7 @@ class EPGImportEngine(object):
             self.logger.info("Auto-Purge >24h: pruned %d expired EPG records.", len(stale_keys))
         return len(stale_keys)
 
-    def load_channel_map(self, active_sats=None, receiver_channels=None):
+    def load_channel_map(self, active_sats=None, receiver_channels=None, receiver_index=None):
         channel_map = {}
         channel_names = {}
         manual_links = load_manual_mappings()
@@ -198,16 +206,15 @@ class EPGImportEngine(object):
                             if cname:
                                 channel_names[xmltv_id] = cname
                     elem.clear()
-        # Automatically bind all real receiver channels from lamedb & userbouquets for enabled bouquets
         if receiver_channels:
+            idx_data = receiver_index if receiver_index is not None else build_receiver_index(receiver_channels)
             for xmltv_id, cname in channel_names.items():
                 for matched_sref, _score in fuzzy_resolve_all_service_refs(
-                    xmltv_id, cname, receiver_channels, min_score=78
+                    xmltv_id, cname, receiver_channels, min_score=78, receiver_index=idx_data
                 ):
                     refs = channel_map.setdefault(xmltv_id, [])
                     if matched_sref not in refs:
                         refs.append(matched_sref)
-        # Apply saved manual channel mappings (higher priority override)
         for src_name, pair in manual_links.items():
             xid, sref = pair
             if xid and sref:
@@ -247,7 +254,7 @@ class EPGImportEngine(object):
 
     def _open_url_bytes(self, url, etag_meta=None):
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/2.9.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/2.10.0)",
             "Accept": "*/*",
         }
         if etag_meta:
@@ -257,7 +264,7 @@ class EPGImportEngine(object):
                 headers["If-Modified-Since"] = etag_meta["last_modified"]
         req = Request(url, headers=headers)
         try:
-            resp = _urlopen_compat(req, timeout=30)
+            resp = _urlopen_compat(req, timeout=15)
         except HTTPError as herr:
             if herr.code == 304:
                 return None, None, True
@@ -365,54 +372,74 @@ class EPGImportEngine(object):
 
             batch = []
             seen_fuzzy_ids = set()
+            local_fuzzy_adds = {}
+            local_delta_updates = {}
+            local_matched = set()
+            local_events = 0
+            local_delta_skipped = 0
+
+            channel_map = ctx["channel_map"]
+            receiver_index = ctx.get("receiver_index")
+            receiver_channels = ctx["receiver_channels"]
+            delta_events = ctx["delta_events"]
+            incremental = ctx["incremental"]
+            strip_desc = ctx["strip_desc"]
+            max_desc_len = ctx["max_desc_len"]
+            min_epoch = ctx["min_epoch"]
+            max_epoch = ctx["max_epoch"]
+            batch_size = ctx["batch_size"]
+            fuzzy_active = bool(ctx["fuzzy_enabled"] and receiver_index)
 
             for event, elem in iterparse(stream, events=("end",)):
-                if elem.tag == "channel" and ctx["fuzzy_enabled"] and ctx["receiver_channels"]:
-                    ch_id = elem.attrib.get("id", "").strip()
-                    if ch_id and ch_id not in seen_fuzzy_ids:
-                        seen_fuzzy_ids.add(ch_id)
-                        dn = elem.find("display-name")
-                        dname = (dn.text or "").strip() if dn is not None else ch_id
-                        # Match ALL receiver channels in user bouquets (even if ch_id already has a preset ref)
-                        all_matches = fuzzy_resolve_all_service_refs(
-                            ch_id, dname, ctx["receiver_channels"], min_score=78
-                        )
-                        if all_matches:
-                            with self._lock:
-                                refs = ctx["channel_map"].setdefault(ch_id, [])
-                                for sref, score in all_matches:
-                                    if sref not in refs:
-                                        refs.append(sref)
-                                        self.logger.info("Smart Fuzzy Map (%d%%): %s -> %s", score, dname, sref)
+                if elem.tag == "channel":
+                    if fuzzy_active:
+                        ch_id = elem.attrib.get("id", "").strip()
+                        if ch_id and ch_id not in seen_fuzzy_ids:
+                            seen_fuzzy_ids.add(ch_id)
+                            dn = elem.find("display-name")
+                            dname = (dn.text or "").strip() if dn is not None else ch_id
+                            all_matches = fuzzy_resolve_all_service_refs(
+                                ch_id, dname, receiver_channels, min_score=78, receiver_index=receiver_index
+                            )
+                            if all_matches:
+                                local_fuzzy_adds[ch_id] = [m[0] for m in all_matches]
                     elem.clear()
                     continue
 
                 if elem.tag == "programme":
+                    if local_fuzzy_adds:
+                        with self._lock:
+                            for fid, srefs in local_fuzzy_adds.items():
+                                refs = channel_map.setdefault(fid, [])
+                                for sref in srefs:
+                                    if sref not in refs:
+                                        refs.append(sref)
+                        local_fuzzy_adds.clear()
+
                     ch_id = elem.attrib.get("channel", "").strip()
-                    if ch_id in ctx["channel_map"]:
+                    sref_list = channel_map.get(ch_id)
+                    if sref_list:
                         start_ts = parse_xmltv_timestamp(elem.attrib.get("start"))
                         stop_ts = parse_xmltv_timestamp(elem.attrib.get("stop"))
-                        if start_ts and stop_ts and ctx["min_epoch"] <= start_ts <= ctx["max_epoch"]:
+                        if start_ts and stop_ts and min_epoch <= start_ts <= max_epoch:
                             duration = max(60, stop_ts - start_ts)
                             title_el = elem.find("title")
                             desc_el = elem.find("desc")
                             title = (title_el.text or "").strip() if title_el is not None else ""
                             desc = (desc_el.text or "").strip() if desc_el is not None else ""
-                            if ctx["strip_desc"] and len(desc) > ctx["max_desc_len"]:
-                                desc = desc[:ctx["max_desc_len"] - 3] + "..."
+                            if strip_desc and len(desc) > max_desc_len:
+                                desc = desc[:max_desc_len - 3] + "..."
 
-                            # Incremental / Delta checksum comparison
-                            if ctx["incremental"]:
+                            if incremental:
                                 fp_raw = (u"%s|%s|%s" % (stop_ts, title, desc)).encode("utf-8", "ignore")
                                 crc_hex = "%x" % (zlib.crc32(fp_raw) & 0xFFFFFFFF)
                                 delta_key = "%s|%d" % (ch_id, start_ts)
                                 delta_val = "%s|%d" % (crc_hex, stop_ts)
-                                with self._lock:
-                                    if ctx["delta_events"].get(delta_key) == delta_val:
-                                        ctx["delta_skipped"] += 1
-                                        elem.clear()
-                                        continue
-                                    ctx["delta_events"][delta_key] = delta_val
+                                if delta_events.get(delta_key) == delta_val:
+                                    local_delta_skipped += 1
+                                    elem.clear()
+                                    continue
+                                local_delta_updates[delta_key] = delta_val
 
                             evt_tuple = (
                                 start_ts,
@@ -422,12 +449,11 @@ class EPGImportEngine(object):
                                 _native_s(desc),
                                 0,
                             )
-                            for sref in ctx["channel_map"][ch_id]:
+                            for sref in sref_list:
                                 batch.append((sref, evt_tuple))
-                            with self._lock:
-                                ctx["matched_channels"].add(ch_id)
-                                ctx["total_events"] += 1
-                            if len(batch) >= ctx["batch_size"]:
+                            local_matched.add(ch_id)
+                            local_events += 1
+                            if len(batch) >= batch_size:
                                 self.flush_batch(batch)
                                 del batch[:]
                     elem.clear()
@@ -435,6 +461,13 @@ class EPGImportEngine(object):
             if batch:
                 self.flush_batch(batch)
                 del batch[:]
+
+            with self._lock:
+                if local_delta_updates:
+                    delta_events.update(local_delta_updates)
+                ctx["matched_channels"].update(local_matched)
+                ctx["total_events"] += local_events
+                ctx["delta_skipped"] += local_delta_skipped
         except Exception as exc:
             with self._lock:
                 ctx["errors"] += 1
@@ -476,8 +509,16 @@ class EPGImportEngine(object):
         delta_cache = self._load_delta_cache()
         purged_count = self._purge_expired_24h(delta_cache, now_epoch) if auto_purge else 0
 
+        if self.on_progress:
+            self.on_progress(10, "Indexing receiver channels...")
+
         receiver_channels = load_receiver_bouquet_channels() if fuzzy_enabled else []
-        channel_map = self.load_channel_map(active_sats=None, receiver_channels=receiver_channels)
+        receiver_index = build_receiver_index(receiver_channels) if fuzzy_enabled else None
+        channel_map = self.load_channel_map(
+            active_sats=None,
+            receiver_channels=receiver_channels,
+            receiver_index=receiver_index,
+        )
         sources = self.load_sources(active_sats=active_sats)
         if not sources:
             sources = self.load_sources(active_sats=None)
@@ -497,6 +538,7 @@ class EPGImportEngine(object):
         ctx = {
             "channel_map": channel_map,
             "receiver_channels": receiver_channels,
+            "receiver_index": receiver_index,
             "fuzzy_enabled": fuzzy_enabled,
             "batch_size": batch_size,
             "strip_desc": strip_desc,
@@ -526,8 +568,8 @@ class EPGImportEngine(object):
                     return
                 try:
                     if self.on_progress:
-                        pct = int((ctx["done_sources"] / float(ctx["total_sources"])) * 90)
-                        self.on_progress(pct, "Worker Fetching (RAM): %s" % src["name"])
+                        pct = 15 + int((ctx["done_sources"] / float(ctx["total_sources"])) * 78)
+                        self.on_progress(pct, "Background Sync (RAM): %s" % src["name"])
                     self._process_single_source(src, ctx)
                 finally:
                     with self._lock:
@@ -585,3 +627,118 @@ class EPGImportEngine(object):
         t = threading.Thread(target=self.run_sync)
         t.daemon = True
         t.start()
+
+
+class BackgroundImportManager(object):
+    """Global coordinator so manual/bouquet EPG import keeps running after exiting the plugin and notifies Live TV on completion."""
+
+    def __init__(self, session=None):
+        self.session = session
+        self.engine = None
+        self.state = {
+            "running": False,
+            "percent": 0,
+            "msg": "",
+            "done": False,
+            "summary": None,
+            "ui_consumed": False,
+        }
+        self._lock = threading.Lock()
+        self._watch_timer = eTimer()
+        self._watch_timer.callback.append(self._check_completion_on_main_thread)
+
+    def get_state(self):
+        with self._lock:
+            return dict(self.state)
+
+    def consume_ui_completion(self):
+        with self._lock:
+            self.state["ui_consumed"] = True
+
+    def start_import(self, session=None, target_sat=None):
+        if session is not None:
+            self.session = session
+        with self._lock:
+            if self.state["running"]:
+                return False, _("Import already in progress...")
+            self.state = {
+                "running": True,
+                "percent": 5,
+                "msg": _("Background import started..."),
+                "done": False,
+                "summary": None,
+                "ui_consumed": False,
+            }
+        self.engine = EPGImportEngine(
+            on_progress=self._on_progress,
+            on_complete=self._on_complete,
+            target_sat=target_sat,
+        )
+        self.engine.start_async()
+        try:
+            self._watch_timer.start(450, False)
+        except Exception:
+            pass
+        return True, self.state["msg"]
+
+    def _on_progress(self, percent, msg):
+        with self._lock:
+            self.state["percent"] = int(percent)
+            self.state["msg"] = str(msg)
+
+    def _on_complete(self, summary):
+        with self._lock:
+            self.state["percent"] = 100
+            self.state["summary"] = summary
+            self.state["running"] = False
+            self.state["done"] = True
+
+    def _check_completion_on_main_thread(self):
+        with self._lock:
+            if self.state["running"]:
+                return
+            done = self.state["done"]
+            consumed = self.state["ui_consumed"]
+            summary = self.state["summary"]
+        try:
+            self._watch_timer.stop()
+        except Exception:
+            pass
+        if done and not consumed and summary is not None:
+            self._dispatch_live_tv_popup(summary)
+
+    def _dispatch_live_tv_popup(self, summary):
+        try:
+            cfg = config.plugins.epg_pro_mizouh1984
+            if not cfg.osd_notify.value:
+                return
+            has_errors = summary.get("errors", 0) > 0
+            msg = _(
+                "EPG PRO mizouh1984: Import completed! %d events (%d ch) in %.1fs (%d errors)"
+            ) % (
+                summary.get("events", 0),
+                summary.get("channels", 0),
+                summary.get("duration", 0.0),
+                summary.get("errors", 0),
+            )
+            msg_type = MessageBox.TYPE_WARNING if has_errors else MessageBox.TYPE_INFO
+            Notifications.AddPopup(
+                msg,
+                msg_type,
+                int(cfg.osd_duration.value),
+                "EPGProMizouh1984BgNotify",
+            )
+        except Exception:
+            pass
+
+
+_BG_IMPORT_MANAGER = None
+
+
+def get_bg_import_manager(session=None):
+    global _BG_IMPORT_MANAGER
+    if _BG_IMPORT_MANAGER is None:
+        _BG_IMPORT_MANAGER = BackgroundImportManager(session=session)
+    elif session is not None:
+        _BG_IMPORT_MANAGER.session = session
+    return _BG_IMPORT_MANAGER

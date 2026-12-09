@@ -117,7 +117,7 @@ class EPGSchedulerManager(object):
             updater = EPGUpdaterManager(
                 repo=cfg.github_repo.value,
                 branch="main",
-                current_version="2.9.0",
+                current_version="2.10.0",
             )
             updater.check_and_install_async(
                 on_done=lambda ok, msg: self._start_daily_import()

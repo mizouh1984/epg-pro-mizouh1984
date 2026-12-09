@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: EPG PRO mizouh1984 2.9.0\n"
+"Project-Id-Version: EPG PRO mizouh1984 2.10.0\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -191,3 +191,18 @@ msgstr "Repo GitHub: %s"
 
 msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
 msgstr "Importador EPG XMLTV Full-HD con lista de bouquets, satélites y OTA"
+
+msgid "New update available: v%s (current: v%s)\n%s\n\nDo you want to update now?"
+msgstr "Nueva actualización disponible: v%s (actual: v%s)\n%s\n\n¿Quieres actualizar ahora?"
+
+msgid "New update v%s available! Press INFO to update."
+msgstr "¡Actualización v%s disponible! Pulsa INFO."
+
+msgid "Background import started for %d channels (you may exit safely)..."
+msgstr "Importación en segundo plano iniciada (%d canales, puedes salir)..."
+
+msgid "Background import started — you will be notified when complete."
+msgstr "Importación en segundo plano iniciada — se avisará al finalizar."
+
+msgid "EPG PRO mizouh1984: Import completed! %d events (%d ch) in %.1fs (%d errors)"
+msgstr "EPG PRO mizouh1984: ¡Completado! %d evts (%d can.) en %.1fs (%d err)"

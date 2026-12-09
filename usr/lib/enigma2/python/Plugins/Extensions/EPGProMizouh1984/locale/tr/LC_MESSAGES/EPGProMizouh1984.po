@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: EPG PRO mizouh1984 2.9.0\n"
+"Project-Id-Version: EPG PRO mizouh1984 2.10.0\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -191,3 +191,18 @@ msgstr "GitHub Deposu: %s"
 
 msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
 msgstr "Buket seçimi, uydu eşitleme ve OTA güncellemeli Full-HD XMLTV EPG eklentisi"
+
+msgid "New update available: v%s (current: v%s)\n%s\n\nDo you want to update now?"
+msgstr "Yeni güncelleme mevcut: v%s (mevcut: v%s)\n%s\n\nŞimdi güncellemek ister misiniz?"
+
+msgid "New update v%s available! Press INFO to update."
+msgstr "Yeni güncelleme v%s mevcut! INFO tuşuna basın."
+
+msgid "Background import started for %d channels (you may exit safely)..."
+msgstr "Arka plan aktarımı başladı (%d kanal, çıkış yapabilirsiniz)..."
+
+msgid "Background import started — you will be notified when complete."
+msgstr "Arka plan aktarımı başladı — bitince bildirim verilecek."
+
+msgid "EPG PRO mizouh1984: Import completed! %d events (%d ch) in %.1fs (%d errors)"
+msgstr "EPG PRO mizouh1984: Tamamlandı! %d program (%d knl) %.1fs (%d hata)"

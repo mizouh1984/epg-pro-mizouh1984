@@ -182,7 +182,7 @@ def load_receiver_bouquet_channels():
     """Read receiver service_refs + names from Enigma2 userbouquets and lamedb for fuzzy matching."""
     lamedb_map, lamedb_records = _load_lamedb_services()
     bouquet_channels = []
-    seen = set()
+    seen_keys = set()
     for bpath in sorted(glob.glob(os.path.join(BOUQUETS_DIR, "userbouquet.*.tv"))):
         try:
             with open(bpath, "rb") as fp:
@@ -199,38 +199,111 @@ def load_receiver_bouquet_channels():
                     if idx + 1 < len(raw_lines) and raw_lines[idx + 1].startswith("#DESCRIPTION "):
                         cname = raw_lines[idx + 1][13:].strip()
                         idx += 1
+                    dedupe_key = _extract_sref_lookup_key(sref) or sref.upper()
                     if not cname:
-                        cname = lamedb_map.get(sref.upper()) or lamedb_map.get(_extract_sref_lookup_key(sref), "")
-                    if cname and sref not in seen:
-                        seen.add(sref)
+                        cname = lamedb_map.get(sref.upper()) or lamedb_map.get(dedupe_key, "")
+                    if cname and dedupe_key not in seen_keys:
+                        seen_keys.add(dedupe_key)
                         bouquet_channels.append((cname, sref))
                 idx += 1
         except Exception:
             pass
     for cname, sref in lamedb_records:
-        if sref not in seen:
-            seen.add(sref)
+        dedupe_key = _extract_sref_lookup_key(sref) or sref.upper()
+        if dedupe_key not in seen_keys:
+            seen_keys.add(dedupe_key)
             bouquet_channels.append((cname, sref))
     return bouquet_channels
 
 
-def fuzzy_resolve_all_service_refs(xmltv_id, display_name, receiver_channels, min_score=76):
-    """Find all matching receiver service_refs via Levenshtein distance & prefix/suffix stripping."""
-    matches = []
+def build_receiver_index(receiver_channels):
+    """Pre-index receiver channels once into exact-normalized and inverted token maps."""
+    exact_map = {}
+    token_map = {}
+    entries = []
+    for cname, sref in (receiver_channels or []):
+        norm = normalize_channel_name(cname)
+        if not norm:
+            continue
+        idx = len(entries)
+        toks = set(norm.split())
+        entries.append((norm, toks, sref))
+        exact_map.setdefault(norm, []).append(sref)
+        for tok in toks:
+            if len(tok) >= 2 or tok.isdigit():
+                token_map.setdefault(tok, []).append(idx)
+    return {"entries": entries, "exact": exact_map, "tokens": token_map}
+
+
+def fuzzy_resolve_all_service_refs(xmltv_id, display_name, receiver_channels, min_score=76, receiver_index=None):
+    """Find matching receiver service_refs via O(1) exact index + bounded token-indexed Levenshtein."""
+    if not receiver_channels and not receiver_index:
+        return []
+    idx_data = receiver_index if receiver_index is not None else build_receiver_index(receiver_channels)
+    exact_map = idx_data["exact"]
+    token_map = idx_data["tokens"]
+    entries = idx_data["entries"]
+
     probe_b = (xmltv_id.split(".")[0].replace("_", " ").replace(".", " ") if xmltv_id else "")
-    for cname, sref in receiver_channels:
-        s1 = fuzzy_similarity(display_name or xmltv_id, cname)
-        s2 = fuzzy_similarity(probe_b, cname) if probe_b else 0
-        score = max(s1, s2)
-        if score >= min_score:
-            matches.append((sref, score))
+    probes = []
+    for raw in (display_name or "", probe_b, xmltv_id or ""):
+        n = normalize_channel_name(raw)
+        if n and n not in probes:
+            probes.append(n)
+    if not probes:
+        return []
+
+    seen_srefs = set()
+    matches = []
+
+    # 1. Fast O(1) exact normalized lookup
+    for np in probes:
+        for sref in exact_map.get(np, ()):
+            if sref not in seen_srefs:
+                seen_srefs.add(sref)
+                matches.append((sref, 100))
+
+    # 2. Bounded token-overlap candidate filtering (max 10 Levenshtein checks instead of 5000+)
+    cand_hits = {}
+    for np in probes:
+        for tok in np.split():
+            if len(tok) >= 2 or tok.isdigit():
+                for eidx in token_map.get(tok, ()):
+                    cand_hits[eidx] = cand_hits.get(eidx, 0) + 1
+
+    if cand_hits:
+        top_cands = sorted(cand_hits.items(), key=lambda kv: kv[1], reverse=True)[:10]
+        for eidx, _hits in top_cands:
+            enorm, _etoks, sref = entries[eidx]
+            if sref in seen_srefs:
+                continue
+            best = 0
+            for np in probes:
+                if enorm == np:
+                    best = 100
+                    break
+                if abs(len(np) - len(enorm)) > max(6, int(max(len(np), len(enorm)) * 0.45)):
+                    continue
+                dist = levenshtein_distance(np, enorm)
+                max_len = max(len(np), len(enorm))
+                sc = int(max(0.0, 1.0 - (dist / float(max_len))) * 100)
+                if np in enorm or enorm in np:
+                    sc = max(sc, 84)
+                if sc > best:
+                    best = min(100, sc)
+            if best >= min_score:
+                seen_srefs.add(sref)
+                matches.append((sref, best))
+
     matches.sort(key=lambda item: item[1], reverse=True)
     return matches
 
 
-def fuzzy_resolve_service_ref(xmltv_id, display_name, receiver_channels, min_score=74):
-    """Find best matching receiver service_ref via Levenshtein distance & prefix/suffix stripping."""
-    all_matches = fuzzy_resolve_all_service_refs(xmltv_id, display_name, receiver_channels, min_score=min_score)
+def fuzzy_resolve_service_ref(xmltv_id, display_name, receiver_channels, min_score=74, receiver_index=None):
+    """Find best matching receiver service_ref via O(1) + indexed fuzzy similarity."""
+    all_matches = fuzzy_resolve_all_service_refs(
+        xmltv_id, display_name, receiver_channels, min_score=min_score, receiver_index=receiver_index
+    )
     if all_matches:
         return all_matches[0][0], all_matches[0][1]
     return None, 0

@@ -3,5 +3,6 @@ rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizou1984
 mkdir -p /etc/epg-pro-mizouh1984
 mkdir -p /var/log
 chmod 755 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.py
-echo "EPG PRO mizouh1984 v2.9.0 installed. Restart Enigma2 GUI to activate."
+chmod 644 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/plugin.png 2>/dev/null || true
+echo "EPG PRO mizouh1984 v2.10.0 installed. Restart Enigma2 GUI to activate."
 exit 0

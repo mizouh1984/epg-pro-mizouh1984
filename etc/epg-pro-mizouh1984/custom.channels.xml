@@ -113,4 +113,34 @@
   <channel id="CANAL+.Sport.2.HD.pl" name="Canal+ Sport 2 PL HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:3330:3390:13E:820000:0:0:0:</channel>
   <channel id="Eleven.Sports.2.HD.pl" name="Eleven Sports 2 HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:3397:3390:13E:820000:0:0:0:</channel>
   <channel id="Polsat.Sport.HD.pl" name="Polsat Sport HD" bouquet="Polsat &amp; Canal+ Poland (13E)" sat="13.0E" enabled="1">1:0:19:C23:1E78:71:820000:0:0:0:</channel>
+  <channel id="SuperSport.1.al" name="SuperSport 1 HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:401:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="SuperSport.2.al" name="SuperSport 2 HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:402:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="SuperSport.3.al" name="SuperSport 3 HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:403:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="SuperSport.4.al" name="SuperSport 4 HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:404:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="TOP.Channel.al" name="Top Channel HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:405:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="Klan.al" name="TV Klan HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:406:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="RTSH.1.al" name="RTSH 1 HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:407:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="Film.Hits.HD.al" name="Film Hits HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:408:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="Film.Aksion.al" name="Film Aksion HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:409:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="Tring.Super.HD.al" name="Tring Super HD" bouquet="DigitAlb &amp; SuperSport (16E)" sat="16.0E" enabled="1">1:0:19:40A:2B5C:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.Sport.1.HD.hr" name="Arena Sport 1 HD HR" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A1:7530:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.Sport.2.HD.hr" name="Arena Sport 2 HD HR" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A2:7530:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.Sport.3.HD.hr" name="Arena Sport 3 HD HR" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A3:7530:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.Sport.4.HD.hr" name="Arena Sport 4 HD HR" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A4:7530:16E:A00000:0:0:0:</channel>
+  <channel id="HTV1.HD.hr" name="HTV 1 HD" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A5:7530:16E:A00000:0:0:0:</channel>
+  <channel id="HTV2.HD.hr" name="HTV 2 HD" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A6:7530:16E:A00000:0:0:0:</channel>
+  <channel id="Nova.TV.HD.hr" name="Nova TV HD HR" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A7:7530:16E:A00000:0:0:0:</channel>
+  <channel id="RTL.HD.hr" name="RTL HD HR" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A8:7530:16E:A00000:0:0:0:</channel>
+  <channel id="HBO.HD.hr" name="HBO HD Adria" bouquet="MAXtv &amp; Arena Sport (16E)" sat="16.0E" enabled="1">1:0:19:1A9:7530:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.PREMIUM.1.rs" name="Arena Premium 1 HD" bouquet="Total TV &amp; Arena Balkans (16E)" sat="16.0E" enabled="1">1:0:19:2B1:7594:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.PREMIUM.2.rs" name="Arena Premium 2 HD" bouquet="Total TV &amp; Arena Balkans (16E)" sat="16.0E" enabled="1">1:0:19:2B2:7594:16E:A00000:0:0:0:</channel>
+  <channel id="Arena.PREMIUM.3.rs" name="Arena Premium 3 HD" bouquet="Total TV &amp; Arena Balkans (16E)" sat="16.0E" enabled="1">1:0:19:2B3:7594:16E:A00000:0:0:0:</channel>
+  <channel id="Eurosport..4K.rs" name="Eurosport 4K (16E)" bouquet="Total TV &amp; Arena Balkans (16E)" sat="16.0E" enabled="1">1:0:1F:2B4:7594:16E:A00000:0:0:0:</channel>
+  <channel id="B92.rs" name="B92 HD" bouquet="Total TV &amp; Arena Balkans (16E)" sat="16.0E" enabled="1">1:0:19:2B5:7594:16E:A00000:0:0:0:</channel>
+  <channel id="CANAL+.Sport.HD.sk" name="Canal+ Sport HD (AntikSat)" bouquet="AntikSat &amp; Romania (16E)" sat="16.0E" enabled="1">1:0:19:3C1:75F8:16E:A00000:0:0:0:</channel>
+  <channel id="Nova.Sport.1.HD.sk" name="Nova Sport 1 HD (16E)" bouquet="AntikSat &amp; Romania (16E)" sat="16.0E" enabled="1">1:0:19:3C2:75F8:16E:A00000:0:0:0:</channel>
+  <channel id="Jednotka.HD.sk" name="Jednotka HD (16E)" bouquet="AntikSat &amp; Romania (16E)" sat="16.0E" enabled="1">1:0:19:3C3:75F8:16E:A00000:0:0:0:</channel>
+  <channel id="PRO.TV.HD.ro" name="PRO TV HD (16E)" bouquet="AntikSat &amp; Romania (16E)" sat="16.0E" enabled="1">1:0:19:3D1:765C:16E:A00000:0:0:0:</channel>
+  <channel id="Digi.Sport.1.HD.ro" name="Digi Sport 1 HD (16E)" bouquet="AntikSat &amp; Romania (16E)" sat="16.0E" enabled="1">1:0:19:3D2:765C:16E:A00000:0:0:0:</channel>
+  <channel id="Antena.International.HD.ro" name="Antena International HD (16E)" bouquet="AntikSat &amp; Romania (16E)" sat="16.0E" enabled="1">1:0:19:3D3:765C:16E:A00000:0:0:0:</channel>
 </channels>

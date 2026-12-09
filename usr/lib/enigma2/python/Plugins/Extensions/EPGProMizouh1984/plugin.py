@@ -25,14 +25,14 @@ from Components.config import (
 )
 from Tools.Directories import fileExists
 from . import _, read_saved_language, set_plugin_language
-from .EPGImport import EPGImportEngine, setup_logger
+from .EPGImport import get_bg_import_manager, setup_logger
 from .EPGScheduler import EPGSchedulerManager
 from .BouquetSelector import BouquetSelectorScreen
 from .ChannelSelector import ChannelSelectorScreen
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.9.0"
+PLUGIN_VERSION = "2.10.0"
 
 # Proper Enigma2 ConfigClock default as epoch timestamp (list [H, M] internally)
 _DEFAULT_CLOCK_TS = int(time.mktime((2020, 1, 1, 4, 0, 0, 0, 0, -1)))
@@ -141,7 +141,6 @@ SKIN_HD = """
 """
 
 _scheduler_instance = None
-_engine_instance = None
 
 
 class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
@@ -159,7 +158,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self.skinName = ["EPGProMizouh1984Settings"]
 
         detected_sats = sorted(list(detect_installed_satellites()))
-        self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E"
+        self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
 
         self["key_red"] = StaticText("")
         self["key_green"] = StaticText("")
@@ -178,7 +177,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self["progress"] = ProgressBar()
 
         self.list = []
-        self._import_state = None
+        self._watching_import = False
         self._update_state = None
         self._ui_timer = eTimer()
         self._ui_timer.callback.append(self._poll_async_tasks)
@@ -213,7 +212,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self["key_info"].setText(_("INFO: Download Update"))
         self["version_label"].setText("EPG PRO mizouh1984 — %s" % _("Settings"))
         self["satellites_label"].setText(_("Satellites: %s") % self.sats_text)
-        self["channels_count_label"].setText(_("Active EPG Channels: %d") % 113)
+        self["channels_count_label"].setText(_("Active EPG Channels: %d") % 143)
         self["schedule_info_label"].setText(_("Daily Auto-Sync: %02d:%02d") % (4, 0))
         self["engine_mode_label"].setText(_("Engine: Delta + RAM (.gz/.xz/.zip) + %d Workers") % 3)
         self["status_label"].setText(_("Ready — Press Yellow to Import or INFO to Download Update"))
@@ -228,6 +227,10 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         except Exception:
             pass
         self.refreshStats()
+        mgr = get_bg_import_manager(self.session)
+        if mgr.get_state().get("running"):
+            self._watching_import = True
+            self._ui_timer.start(350, False)
 
     def buildMenu(self):
         cfg = config.plugins.epg_pro_mizouh1984
@@ -312,30 +315,18 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self.close(False)
 
     def runManualImport(self):
-        global _engine_instance
-        if _engine_instance and _engine_instance.is_running:
+        mgr = get_bg_import_manager(self.session)
+        started, _msg = mgr.start_import(session=self.session)
+        if not started:
             self["status_label"].setText(_("Import already in progress..."))
+            self._watching_import = True
+            self._ui_timer.start(350, False)
             return
-        msg = _("Starting satellite-aware streaming XMLTV import...")
+        msg = _("Background import started — you will be notified when complete.")
         self["status_label"].setText(msg)
-        self._import_state = {"percent": 5, "msg": msg, "done": False, "summary": None}
-        _engine_instance = EPGImportEngine(
-            on_progress=self._bg_on_progress,
-            on_complete=self._bg_on_complete,
-        )
-        _engine_instance.start_async()
-        self._ui_timer.start(250, False)
-
-    def _bg_on_progress(self, percent, message):
-        if self._import_state is not None:
-            self._import_state["percent"] = int(percent)
-            self._import_state["msg"] = str(message)
-
-    def _bg_on_complete(self, summary):
-        if self._import_state is not None:
-            self._import_state["percent"] = 100
-            self._import_state["summary"] = summary
-            self._import_state["done"] = True
+        self["progress"].setValue(5)
+        self._watching_import = True
+        self._ui_timer.start(350, False)
 
     def downloadUpdate(self):
         msg = _("Checking GitHub for plugin & bouquet updates...")
@@ -350,7 +341,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             on_status=self._bg_upd_status,
             on_done=self._bg_upd_done,
         )
-        self._ui_timer.start(250, False)
+        self._ui_timer.start(350, False)
 
     def _bg_upd_status(self, msg):
         if self._update_state is not None:
@@ -364,13 +355,17 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
 
     def _poll_async_tasks(self):
         still_active = False
-        if self._import_state is not None:
-            st = self._import_state
+        if self._watching_import:
+            mgr = get_bg_import_manager(self.session)
+            st = mgr.get_state()
             try:
-                self["progress"].setValue(st["percent"])
+                self["progress"].setValue(st.get("percent", 0))
             except Exception:
                 pass
-            if st["done"]:
+            if st.get("running"):
+                self["status_label"].setText(st.get("msg", ""))
+                still_active = True
+            elif st.get("done"):
                 summary = st.get("summary") or {}
                 done_msg = _("Completed: %d events in %.1fs (%d errors)") % (
                     summary.get("events", 0),
@@ -379,11 +374,11 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
                 )
                 self["status_label"].setText(done_msg)
                 self.refreshStats()
-                self._import_state = None
-                self.session.open(MessageBox, done_msg, MessageBox.TYPE_INFO, timeout=6)
+                self._watching_import = False
+                mgr.consume_ui_completion()
+                self.session.open(MessageBox, done_msg, MessageBox.TYPE_INFO, timeout=8)
             else:
-                self["status_label"].setText(st["msg"])
-                still_active = True
+                self._watching_import = False
 
         if self._update_state is not None:
             ust = self._update_state
@@ -418,6 +413,7 @@ def sessionstart(reason, **kwargs):
     global _scheduler_instance
     try:
         if reason == 0 and "session" in kwargs:
+            get_bg_import_manager(kwargs["session"])
             _scheduler_instance = EPGSchedulerManager(kwargs["session"])
             _scheduler_instance.start()
     except Exception:
@@ -454,6 +450,7 @@ def Plugins(**kwargs):
             name="EPG PRO mizouh1984",
             description=_("Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"),
             where=[PluginDescriptor.WHERE_PLUGINMENU, PluginDescriptor.WHERE_EXTENSIONSMENU],
+            icon="plugin.png",
             needsRestart=False,
             fnc=main,
         ),
