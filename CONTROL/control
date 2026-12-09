@@ -1,5 +1,5 @@
 Package: enigma2-plugin-extensions-epg-pro-mizouh1984
-Version: 2.10.0
+Version: 2.10.1
 Description: Full-HD 1920x1080 EPG PRO mizouh1984 for Enigma2 with bouquet selector entry, MENU settings, satellite auto-detection, on-zap EPG fetch, and GitHub OTA self-updater
 Section: base
 Priority: optional
