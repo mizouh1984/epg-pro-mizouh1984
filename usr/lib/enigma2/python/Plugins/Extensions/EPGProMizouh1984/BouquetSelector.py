@@ -20,7 +20,7 @@ from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.10.1"
+PLUGIN_VERSION = "2.10.2"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
