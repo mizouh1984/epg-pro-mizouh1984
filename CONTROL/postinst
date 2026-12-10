@@ -1,8 +1,10 @@
 #!/bin/sh
 rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizou1984
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/__pycache__
+rm -f /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.pyc /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.pyo 2>/dev/null || true
 mkdir -p /etc/epg-pro-mizouh1984
 mkdir -p /var/log
 chmod 755 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.py
 chmod 644 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/plugin.png 2>/dev/null || true
-echo "EPG PRO mizouh1984 v2.10.0 installed. Restart Enigma2 GUI to activate."
+echo "EPG PRO mizouh1984 v12.10.5 installed. Restart Enigma2 GUI to activate."
 exit 0

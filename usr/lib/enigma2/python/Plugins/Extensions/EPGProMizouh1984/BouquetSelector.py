@@ -1,7 +1,14 @@
 # -*- coding: utf-8 -*-
 from __future__ import absolute_import, print_function
 import os
-from enigma import getDesktop, eTimer, gFont
+import sys
+from enigma import getDesktop, eTimer, gFont, eListboxPythonMultiContent
+try:
+    from enigma import RT_HALIGN_LEFT, RT_VALIGN_CENTER
+except ImportError:
+    RT_HALIGN_LEFT = 0
+    RT_VALIGN_CENTER = 8
+
 try:
     from xml.etree.cElementTree import iterparse, Element, SubElement, ElementTree
 except ImportError:
@@ -10,7 +17,11 @@ except ImportError:
 from Screens.Screen import Screen
 from Screens.MessageBox import MessageBox
 from Components.ActionMap import ActionMap
-from Components.SelectionList import SelectionList, SelectionEntryComponent
+from Components.MenuList import MenuList
+try:
+    from Components.MultiContent import MultiContentEntryText
+except ImportError:
+    MultiContentEntryText = None
 from Components.Sources.StaticText import StaticText
 from Components.Label import Label
 from Components.ProgressBar import ProgressBar
@@ -20,7 +31,7 @@ from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.10.2"
+PLUGIN_VERSION = "12.10.5"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
@@ -85,26 +96,168 @@ BQ_SKIN_HD = """
 """
 
 
+def _native_text(val):
+    if sys.version_info[0] < 3:
+        try:
+            if isinstance(val, unicode):
+                return val.encode("utf-8", "ignore")
+        except Exception:
+            pass
+    return str(val) if val is not None else ""
+
+
+class CompatCheckList(MenuList):
+    """Skin-independent checkable MenuList safe across EGAMI, OpenATV, OpenPLi, VTi & DreamOS."""
+
+    def __init__(self, rows=None, item_height=46, font_size=26, row_width=1140):
+        self._rows = list(rows or [])
+        self._item_height = int(item_height)
+        self._font_size = int(font_size)
+        self._row_width = int(row_width)
+        self._use_multi = eListboxPythonMultiContent is not None and MultiContentEntryText is not None
+        if self._use_multi:
+            try:
+                MenuList.__init__(self, [], True, eListboxPythonMultiContent)
+            except TypeError:
+                self._use_multi = False
+                MenuList.__init__(self, [])
+        else:
+            MenuList.__init__(self, [])
+        if getattr(self, "l", None) is not None:
+            try:
+                self.l.setFont(0, gFont("Regular", self._font_size))
+                self.l.setItemHeight(self._item_height)
+            except Exception:
+                pass
+        self._rebuild(keep_index=0)
+
+    def apply_style(self, item_height=None, font_size=None, row_width=None):
+        changed = False
+        if item_height is not None:
+            self._item_height = int(item_height)
+            changed = True
+        if font_size is not None:
+            self._font_size = int(font_size)
+            changed = True
+        if row_width is not None:
+            self._row_width = int(row_width)
+            changed = True
+        if getattr(self, "l", None) is not None:
+            try:
+                self.l.setFont(0, gFont("Regular", self._font_size))
+                self.l.setItemHeight(self._item_height)
+            except Exception:
+                pass
+        if changed:
+            self._rebuild(keep_index=self.getSelectedIndex())
+
+    def _build_entry(self, row):
+        checked = bool(row.get("checked", False)) if isinstance(row, dict) else False
+        label = _native_text(row.get("label", "")) if isinstance(row, dict) else _native_text(row)
+        if not self._use_multi:
+            prefix = "[+] " if checked else "[ ] "
+            return (prefix + label, row)
+        mark = _native_text("✓")
+        badge = "[%s]" % mark if checked else "[  ]"
+        mark_color = 0x34d399 if checked else 0x94a3b8
+        text_color = 0xf8fafc if checked else 0xcbd5e1
+        h = self._item_height
+        w = max(400, self._row_width)
+        return [
+            row,
+            MultiContentEntryText(
+                pos=(10, 0),
+                size=(70, h),
+                font=0,
+                flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER,
+                text=badge,
+                color=mark_color,
+                color_sel=0xffffff,
+            ),
+            MultiContentEntryText(
+                pos=(84, 0),
+                size=(w - 94, h),
+                font=0,
+                flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER,
+                text=label,
+                color=text_color,
+                color_sel=0xffffff,
+            ),
+        ]
+
+    def _rebuild(self, keep_index=None):
+        entries = [self._build_entry(r) for r in self._rows]
+        if hasattr(self, "setList"):
+            self.setList(entries)
+        elif getattr(self, "l", None) is not None:
+            self.l.setList(entries)
+        if keep_index is not None and entries:
+            idx = max(0, min(int(keep_index), len(entries) - 1))
+            if hasattr(self, "moveToIndex"):
+                try:
+                    self.moveToIndex(idx)
+                except Exception:
+                    pass
+
+    def getSelectedIndex(self):
+        try:
+            idx = MenuList.getSelectedIndex(self)
+            return int(idx) if idx is not None else 0
+        except Exception:
+            return 0
+
+    def get_rows(self):
+        return list(self._rows)
+
+    def set_rows(self, rows):
+        self._rows = list(rows or [])
+        self._rebuild(keep_index=0)
+
+    def toggleSelection(self):
+        if not self._rows:
+            return
+        idx = self.getSelectedIndex()
+        if 0 <= idx < len(self._rows) and isinstance(self._rows[idx], dict):
+            self._rows[idx]["checked"] = not bool(self._rows[idx].get("checked", False))
+            self._rebuild(keep_index=idx)
+
+    def set_all(self, state):
+        if not self._rows:
+            return
+        flag = bool(state)
+        for r in self._rows:
+            if isinstance(r, dict):
+                r["checked"] = flag
+        self._rebuild(keep_index=self.getSelectedIndex())
+
+    def all_checked(self):
+        return bool(self._rows) and all(bool(r.get("checked", False)) for r in self._rows if isinstance(r, dict))
+
+
 class BouquetSelectorScreen(Screen):
     def __init__(self, session, open_settings_cb=None):
         try:
-            set_plugin_language(config.plugins.epg_pro_mizouh1984.language.value, persist=False)
+            cfg = getattr(getattr(config, "plugins", None), "epg_pro_mizouh1984", None)
+            if cfg and hasattr(cfg, "language") and cfg.language is not None:
+                set_plugin_language(cfg.language.value, persist=False)
         except Exception:
             pass
 
         try:
-            self.desktop_w = getDesktop(0).size().width()
+            desk = getDesktop(0)
+            sz = desk.size() if desk is not None else None
+            self.desktop_w = int(sz.width()) if sz is not None else 1920
         except Exception:
             self.desktop_w = 1920
         self.skin = BQ_SKIN_FHD if self.desktop_w >= 1900 else BQ_SKIN_HD
 
         Screen.__init__(self, session)
         self.open_settings_cb = open_settings_cb
+        # Unique skinName prevents OpenPLi/OpenATV/EGAMI global "Setup" skin from hiding self["list"]
         self.skinName = ["EPGProMizouh1984Bouquets"]
 
         try:
-            raw_sats = detect_installed_satellites() or []
-            detected_sats = sorted(list(raw_sats))
+            detected_sats = sorted(list(detect_installed_satellites() or []))
         except Exception:
             detected_sats = []
         self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
@@ -122,7 +275,7 @@ class BouquetSelectorScreen(Screen):
         self["bouquet_summary"] = Label("")
         self["schedule_info_label"] = Label("")
         self["hint_menu_label"] = Label("")
-        self["update_status"] = Label(_("GitHub OTA: %s") % "mizouh1984/epg-pro-mizouh1984")
+        self["update_status"] = Label(_("GitHub OTA: %s") % self._get_github_repo())
         self["status_label"] = Label("")
         self["progress"] = ProgressBar()
 
@@ -137,7 +290,10 @@ class BouquetSelectorScreen(Screen):
         self._ui_timer.callback.append(self._poll_async_tasks)
 
         self.entries = self.load_bouquets()
-        self["list"] = SelectionList(self.entries)
+        item_h = 48 if self.desktop_w >= 1900 else 36
+        font_sz = 27 if self.desktop_w >= 1900 else 20
+        row_w = 1140 if self.desktop_w >= 1900 else 764
+        self["list"] = CompatCheckList(self.entries, item_height=item_h, font_size=font_sz, row_width=row_w)
         self.refresh_ui_texts()
 
         self["bq_actions"] = ActionMap(
@@ -158,17 +314,16 @@ class BouquetSelectorScreen(Screen):
         )
         self.onLayoutFinish.append(self.on_screen_ready)
 
-    def _get_safe_list_items(self):
-        if "list" not in self:
-            return []
-        raw_list = getattr(self["list"], "list", None) or self.entries or []
-        valid_items = []
-        for item in raw_list:
-            if isinstance(item, (list, tuple)) and len(item) > 0:
-                meta = item[0]
-                if isinstance(meta, (list, tuple)) and len(meta) >= 4:
-                    valid_items.append(item)
-        return valid_items
+    def _get_cfg(self):
+        return getattr(getattr(config, "plugins", None), "epg_pro_mizouh1984", None)
+
+    def _get_github_repo(self):
+        cfg = self._get_cfg()
+        if cfg and hasattr(cfg, "github_repo") and cfg.github_repo is not None:
+            val = (cfg.github_repo.value or "").strip()
+            if val:
+                return val
+        return "mizouh1984/epg-pro-mizouh1984"
 
     def refresh_ui_texts(self):
         self.setTitle(_("EPG PRO mizouh1984 — Bouquets"))
@@ -188,22 +343,35 @@ class BouquetSelectorScreen(Screen):
     def on_screen_ready(self):
         try:
             self["progress"].setValue(0)
-            if self.desktop_w >= 1900 and hasattr(self["list"], "l") and self["list"].l:
-                self["list"].l.setFont(0, gFont("Regular", 27))
-                self["list"].l.setItemHeight(48)
+            if "list" in self and hasattr(self["list"], "apply_style"):
+                item_h = 48 if self.desktop_w >= 1900 else 36
+                font_sz = 27 if self.desktop_w >= 1900 else 20
+                row_w = 1140 if self.desktop_w >= 1900 else 764
+                self["list"].apply_style(item_height=item_h, font_size=font_sz, row_width=row_w)
         except Exception:
             pass
 
+        # Attach to an already-running background import if user reopened the plugin
         mgr = get_bg_import_manager(self.session)
-        st = (mgr.get_state() or {}) if mgr else {}
+        st = mgr.get_state() if mgr else {}
         if st.get("running"):
             self._watching_import = True
             self._ui_timer.start(350, False)
 
+        # Optional background startup update check (silent if offline/404, skipped if disabled in Menu)
+        cfg = self._get_cfg()
+        check_on_start = True
+        if cfg and hasattr(cfg, "check_update_on_start") and cfg.check_update_on_start is not None:
+            check_on_start = bool(cfg.check_update_on_start.value)
+
+        if not check_on_start:
+            self["update_status"].setText(_("Online update check: Disabled in Menu"))
+            return
+
         if not self._startup_prompted and self._startup_check_state is None and self._update_state is None:
             self._startup_check_state = {"done": False, "has_update": False, "latest": PLUGIN_VERSION, "changelog": ""}
             updater = EPGUpdaterManager(
-                repo=config.plugins.epg_pro_mizouh1984.github_repo.value,
+                repo=self._get_github_repo(),
                 branch="main",
                 current_version=PLUGIN_VERSION,
             )
@@ -226,6 +394,7 @@ class BouquetSelectorScreen(Screen):
             self._ui_timer.stop()
         except Exception:
             pass
+        # Background import continues autonomously via global BackgroundImportManager + Live TV OSD popup
         self.close()
 
     def load_bouquets(self):
@@ -236,15 +405,15 @@ class BouquetSelectorScreen(Screen):
 
         if os.path.exists(CHANNELS_XML):
             try:
-                for event, elem in iterparse(CHANNELS_XML, events=("end",)):
+                for _event, elem in iterparse(CHANNELS_XML, events=("end",)):
                     if elem.tag == "channel":
                         attrib = elem.attrib or {}
-                        xmltv_id = attrib.get("id", "")
-                        name = attrib.get("name", xmltv_id)
-                        bouquet = attrib.get("bouquet", "Famous EPG")
-                        sat = attrib.get("sat", "")
+                        xmltv_id = (attrib.get("id") or "").strip()
+                        name = (attrib.get("name") or xmltv_id).strip()
+                        bouquet = (attrib.get("bouquet") or "Famous EPG").strip() or "Famous EPG"
+                        sat = (attrib.get("sat") or "").strip()
                         sref = (elem.text or "").strip()
-                        enabled = attrib.get("enabled", "1") == "1"
+                        enabled = (attrib.get("enabled") or "1") == "1"
                         self.channel_records.append({
                             "id": xmltv_id,
                             "name": name,
@@ -271,26 +440,30 @@ class BouquetSelectorScreen(Screen):
                 pass
 
         items = []
-        for idx, b_name in enumerate(bouquet_order):
-            meta = bouquet_meta[b_name]
+        for b_name in bouquet_order:
+            meta = bouquet_meta.get(b_name) or {"sats": [], "total": 0, "enabled_count": 0}
             is_checked = meta["enabled_count"] > 0
             self.initial_checked[b_name] = is_checked
             sat_tag = "/".join(meta["sats"][:3]) if meta["sats"] else "ALL"
             label = "[%s] %s (%d ch)" % (sat_tag, b_name, meta["total"])
-            items.append(SelectionEntryComponent(label, b_name, idx, is_checked))
+            items.append({
+                "label": label,
+                "value": b_name,
+                "checked": is_checked,
+            })
         return items
 
     def update_summary(self):
-        valid_items = self._get_safe_list_items()
-        if not valid_items:
+        rows = self["list"].get_rows() if ("list" in self and self["list"] is not None and hasattr(self["list"], "get_rows")) else []
+        if not rows:
             self["bouquet_summary"].setText(_("No bouquets found in %s") % CHANNELS_XML)
             return
-        selected_bq = sum(1 for item in valid_items if item[0][3])
-        total_bq = len(valid_items)
-        selected_names = set(item[0][1] for item in valid_items if item[0][3])
+        selected_bq = sum(1 for row in rows if row.get("checked"))
+        total_bq = len(rows)
+        selected_names = set(row.get("value", "") for row in rows if row.get("checked"))
         active_ch = sum(
             1 for r in self.channel_records
-            if r["bouquet"] in selected_names and (r["enabled"] or not self.initial_checked.get(r["bouquet"], False))
+            if r.get("bouquet") in selected_names and (r.get("enabled") or not self.initial_checked.get(r.get("bouquet"), False))
         )
         self["bouquet_summary"].setText(
             _("Selected Bouquets: %d / %d\nEstimated Channels: %d / %d")
@@ -298,36 +471,28 @@ class BouquetSelectorScreen(Screen):
         )
 
     def toggle_current(self):
-        if not self._get_safe_list_items():
-            return
-        self["list"].toggleSelection()
+        if "list" in self and hasattr(self["list"], "toggleSelection"):
+            self["list"].toggleSelection()
         self.update_summary()
 
     def toggle_all(self):
-        valid_items = self._get_safe_list_items()
-        if not valid_items:
-            return
-        all_checked = all(bool(item[0][3]) for item in valid_items)
-        new_state = not all_checked
-        rebuilt = []
-        for idx, item in enumerate(valid_items):
-            meta = item[0]
-            rebuilt.append(SelectionEntryComponent(meta[0], meta[1], idx, new_state))
-        self.entries = rebuilt
-        self["list"].setList(self.entries)
+        if "list" in self and hasattr(self["list"], "all_checked"):
+            new_state = not self["list"].all_checked()
+            self["list"].set_all(new_state)
+            self.entries = self["list"].get_rows()
         self.update_summary()
 
     def write_bouquet_selection(self):
-        valid_items = self._get_safe_list_items()
+        rows = self["list"].get_rows() if ("list" in self and self["list"] is not None and hasattr(self["list"], "get_rows")) else []
         selected_map = {}
-        for item in valid_items:
-            b_name = item[0][1]
-            selected_map[b_name] = bool(item[0][3])
+        for row in rows:
+            b_name = row.get("value", "")
+            selected_map[b_name] = bool(row.get("checked", False))
 
         root = Element("channels")
         enabled_total = 0
         for rec in self.channel_records:
-            b_name = rec["bouquet"]
+            b_name = rec.get("bouquet", "Famous EPG")
             now_checked = selected_map.get(b_name, False)
             prev_checked = self.initial_checked.get(b_name, False)
             if not now_checked:
@@ -335,7 +500,7 @@ class BouquetSelectorScreen(Screen):
             elif not prev_checked:
                 ch_enabled = True
             else:
-                ch_enabled = rec["enabled"]
+                ch_enabled = bool(rec.get("enabled", False))
             rec["enabled"] = ch_enabled
             if ch_enabled:
                 enabled_total += 1
@@ -343,14 +508,14 @@ class BouquetSelectorScreen(Screen):
                 root,
                 "channel",
                 {
-                    "id": rec["id"],
-                    "name": rec["name"],
+                    "id": rec.get("id", ""),
+                    "name": rec.get("name", ""),
                     "bouquet": b_name,
-                    "sat": rec["sat"],
+                    "sat": rec.get("sat", ""),
                     "enabled": "1" if ch_enabled else "0",
                 },
             )
-            ch.text = rec["sref"]
+            ch.text = rec.get("sref", "")
 
         for b_name, checked in selected_map.items():
             self.initial_checked[b_name] = checked
@@ -363,12 +528,19 @@ class BouquetSelectorScreen(Screen):
         return enabled_total
 
     def save_bouquets(self):
-        count = self.write_bouquet_selection()
-        self.update_summary()
-        self["status_label"].setText(_("Saved! %d active channels ready for EPG import.") % count)
+        try:
+            count = self.write_bouquet_selection()
+            self.update_summary()
+            self["status_label"].setText(_("Saved! %d active channels ready for EPG import.") % count)
+        except Exception as exc:
+            self["status_label"].setText(_("Failed to save bouquets: %s") % str(exc))
 
     def save_and_import(self):
-        count = self.write_bouquet_selection()
+        try:
+            count = self.write_bouquet_selection()
+        except Exception as exc:
+            self["status_label"].setText(_("Failed to save bouquets: %s") % str(exc))
+            return
         self.update_summary()
         mgr = get_bg_import_manager(self.session)
         started, _msg = mgr.start_import(session=self.session)
@@ -379,7 +551,10 @@ class BouquetSelectorScreen(Screen):
             return
         self._watching_import = True
         self["status_label"].setText(_("Background import started for %d channels (you may exit safely)...") % count)
-        self["progress"].setValue(5)
+        try:
+            self["progress"].setValue(5)
+        except Exception:
+            pass
         self._ui_timer.start(350, False)
 
     def _poll_async_tasks(self):
@@ -409,7 +584,7 @@ class BouquetSelectorScreen(Screen):
 
         if self._watching_import:
             mgr = get_bg_import_manager(self.session)
-            st = (mgr.get_state() or {}) if mgr else {}
+            st = mgr.get_state() if mgr else {}
             try:
                 self["progress"].setValue(st.get("percent", 0))
             except Exception:
@@ -426,7 +601,8 @@ class BouquetSelectorScreen(Screen):
                 )
                 self["status_label"].setText(done_msg)
                 self._watching_import = False
-                mgr.consume_ui_completion()
+                if mgr:
+                    mgr.consume_ui_completion()
                 self.session.open(MessageBox, done_msg, MessageBox.TYPE_INFO, timeout=8)
             else:
                 self._watching_import = False
@@ -437,10 +613,12 @@ class BouquetSelectorScreen(Screen):
             if ust["done"]:
                 ok = ust["ok"]
                 msg = ust["msg"]
+                level = ust.get("level", "error")
                 self._update_state = None
                 if ok:
                     self.entries = self.load_bouquets()
-                    self["list"].setList(self.entries)
+                    if "list" in self and hasattr(self["list"], "set_rows"):
+                        self["list"].set_rows(self.entries)
                     self.update_summary()
                     self.session.open(
                         MessageBox,
@@ -448,28 +626,40 @@ class BouquetSelectorScreen(Screen):
                         MessageBox.TYPE_INFO,
                         timeout=8,
                     )
+                elif level == "info":
+                    self.session.open(MessageBox, msg, MessageBox.TYPE_INFO, timeout=8)
                 else:
                     self.session.open(MessageBox, msg, MessageBox.TYPE_ERROR, timeout=8)
             else:
                 still_active = True
 
         if not still_active:
-            self._ui_timer.stop()
+            try:
+                self._ui_timer.stop()
+            except Exception:
+                pass
 
     def open_settings(self):
         if self.open_settings_cb:
             self.open_settings_cb(self.on_settings_closed)
 
     def on_settings_closed(self, *args):
+        # Refresh language & reload bouquets immediately after returning from Settings
         self.entries = self.load_bouquets()
-        self["list"].setList(self.entries)
+        if "list" in self and hasattr(self["list"], "set_rows"):
+            self["list"].set_rows(self.entries)
         self.refresh_ui_texts()
 
     def download_update(self):
         self["update_status"].setText(_("Checking GitHub for plugin & bouquet updates..."))
-        self._update_state = {"msg": _("Checking GitHub for plugin & bouquet updates..."), "done": False, "ok": False}
+        self._update_state = {
+            "msg": _("Checking GitHub for plugin & bouquet updates..."),
+            "done": False,
+            "ok": False,
+            "level": "info",
+        }
         updater = EPGUpdaterManager(
-            repo=config.plugins.epg_pro_mizouh1984.github_repo.value,
+            repo=self._get_github_repo(),
             branch="main",
             current_version=PLUGIN_VERSION,
         )
@@ -483,8 +673,9 @@ class BouquetSelectorScreen(Screen):
         if self._update_state is not None:
             self._update_state["msg"] = str(msg)
 
-    def _bg_upd_done(self, ok, msg):
+    def _bg_upd_done(self, ok, msg, level="error"):
         if self._update_state is not None:
             self._update_state["ok"] = bool(ok)
             self._update_state["msg"] = str(msg)
+            self._update_state["level"] = str(level or ("info" if ok else "error"))
             self._update_state["done"] = True

@@ -32,8 +32,9 @@ from .ChannelSelector import ChannelSelectorScreen
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "2.10.2"
+PLUGIN_VERSION = "12.10.5"
 
+# Proper Enigma2 ConfigClock default as epoch timestamp (list [H, M] internally)
 _DEFAULT_CLOCK_TS = int(time.mktime((2020, 1, 1, 4, 0, 0, 0, 0, -1)))
 _SAVED_LANG = read_saved_language("ar")
 
@@ -48,6 +49,7 @@ config.plugins.epg_pro_mizouh1984.boot_delay = ConfigInteger(default=5, limits=(
 config.plugins.epg_pro_mizouh1984.auto_detect_satellites = ConfigYesNo(default=True)
 config.plugins.epg_pro_mizouh1984.fetch_on_zap = ConfigYesNo(default=True)
 config.plugins.epg_pro_mizouh1984.auto_self_update = ConfigYesNo(default=True)
+config.plugins.epg_pro_mizouh1984.check_update_on_start = ConfigYesNo(default=True)
 
 config.plugins.epg_pro_mizouh1984.osd_notify = ConfigYesNo(default=True)
 config.plugins.epg_pro_mizouh1984.osd_duration = ConfigInteger(default=10, limits=(3, 60))
@@ -144,20 +146,27 @@ _scheduler_instance = None
 
 class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
     def __init__(self, session):
-        set_plugin_language(config.plugins.epg_pro_mizouh1984.language.value, persist=False)
+        try:
+            cfg = getattr(getattr(config, "plugins", None), "epg_pro_mizouh1984", None)
+            if cfg and hasattr(cfg, "language") and cfg.language is not None:
+                set_plugin_language(cfg.language.value, persist=False)
+        except Exception:
+            pass
 
         try:
-            self.desktop_w = getDesktop(0).size().width()
+            desk = getDesktop(0)
+            sz = desk.size() if desk is not None else None
+            self.desktop_w = int(sz.width()) if sz is not None else 1920
         except Exception:
             self.desktop_w = 1920
         self.skin = SKIN_FHD if self.desktop_w >= 1900 else SKIN_HD
 
         Screen.__init__(self, session)
+        # Unique skinName prevents OpenPLi/OpenATV/EGAMI global "Setup" skin from hiding widgets
         self.skinName = ["EPGProMizouh1984Settings"]
 
         try:
-            raw_sats = detect_installed_satellites() or []
-            detected_sats = sorted(list(raw_sats))
+            detected_sats = sorted(list(detect_installed_satellites() or []))
         except Exception:
             detected_sats = []
         self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
@@ -188,6 +197,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self.refresh_ui_texts()
         self.buildMenu()
 
+        # Use distinct ActionMap key "epg_actions" at highest priority -3 so ConfigListScreen does not intercept Yellow/Blue
         self["epg_actions"] = ActionMap(
             ["SetupActions", "ColorActions", "EPGSelectActions"],
             {
@@ -229,8 +239,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             pass
         self.refreshStats()
         mgr = get_bg_import_manager(self.session)
-        st = (mgr.get_state() or {}) if mgr else {}
-        if st.get("running"):
+        if mgr.get_state().get("running"):
             self._watching_import = True
             self._ui_timer.start(350, False)
 
@@ -241,6 +250,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             getConfigListEntry(_("Daily Import Time"), cfg.daily_time),
             getConfigListEntry(_("Auto-Detect Receiver Satellites"), cfg.auto_detect_satellites),
             getConfigListEntry(_("Auto-Fetch EPG On Channel Zap"), cfg.fetch_on_zap),
+            getConfigListEntry(_("Check Online Updates on Startup"), cfg.check_update_on_start),
             getConfigListEntry(_("Auto Self-Update Before Sync"), cfg.auto_self_update),
             getConfigListEntry(_("Repeat Interval (hours, 0=daily)"), cfg.repeat_hours),
             getConfigListEntry(_("Wake from Deep Standby"), cfg.wake_standby),
@@ -274,7 +284,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
                 with open(stats_file, "r") as fp:
                     data = json.load(fp)
                 if not isinstance(data, dict):
-                    data = {}
+                    raise ValueError("Invalid stats")
                 self["stats_label"].setText(
                     _("Updated: %d | Delta Skipped: %d | Purged: %d | %d ev/s")
                     % (
@@ -294,13 +304,16 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             self._ui_timer.stop()
         except Exception:
             pass
-        for x in self["config"].list:
-            x[1].save()
+        cfg_list = getattr(self["config"], "list", None) or []
+        for x in cfg_list:
+            if x and len(x) > 1 and x[1] is not None:
+                x[1].save()
         config.plugins.epg_pro_mizouh1984.save()
         try:
             configfile.save()
         except Exception:
             pass
+        # Apply & persist selected plugin language immediately
         set_plugin_language(config.plugins.epg_pro_mizouh1984.language.value, persist=True)
         self.refresh_ui_texts()
         self.buildMenu()
@@ -313,8 +326,10 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             self._ui_timer.stop()
         except Exception:
             pass
-        for x in self["config"].list:
-            x[1].cancel()
+        cfg_list = getattr(self["config"], "list", None) or []
+        for x in cfg_list:
+            if x and len(x) > 1 and x[1] is not None:
+                x[1].cancel()
         self.close(False)
 
     def runManualImport(self):
@@ -327,16 +342,20 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             return
         msg = _("Background import started — you will be notified when complete.")
         self["status_label"].setText(msg)
-        self["progress"].setValue(5)
+        try:
+            self["progress"].setValue(5)
+        except Exception:
+            pass
         self._watching_import = True
         self._ui_timer.start(350, False)
 
     def downloadUpdate(self):
         msg = _("Checking GitHub for plugin & bouquet updates...")
         self["update_status"].setText(msg)
-        self._update_state = {"msg": msg, "done": False, "ok": False}
+        self._update_state = {"msg": msg, "done": False, "ok": False, "level": "info"}
+        repo_val = (config.plugins.epg_pro_mizouh1984.github_repo.value or "").strip() or "mizouh1984/epg-pro-mizouh1984"
         updater = EPGUpdaterManager(
-            repo=config.plugins.epg_pro_mizouh1984.github_repo.value,
+            repo=repo_val,
             branch="main",
             current_version=PLUGIN_VERSION,
         )
@@ -350,17 +369,18 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         if self._update_state is not None:
             self._update_state["msg"] = str(msg)
 
-    def _bg_upd_done(self, ok, msg):
+    def _bg_upd_done(self, ok, msg, level="error"):
         if self._update_state is not None:
             self._update_state["ok"] = bool(ok)
             self._update_state["msg"] = str(msg)
+            self._update_state["level"] = str(level or ("info" if ok else "error"))
             self._update_state["done"] = True
 
     def _poll_async_tasks(self):
         still_active = False
         if self._watching_import:
             mgr = get_bg_import_manager(self.session)
-            st = (mgr.get_state() or {}) if mgr else {}
+            st = mgr.get_state() if mgr else {}
             try:
                 self["progress"].setValue(st.get("percent", 0))
             except Exception:
@@ -378,7 +398,8 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
                 self["status_label"].setText(done_msg)
                 self.refreshStats()
                 self._watching_import = False
-                mgr.consume_ui_completion()
+                if mgr:
+                    mgr.consume_ui_completion()
                 self.session.open(MessageBox, done_msg, MessageBox.TYPE_INFO, timeout=8)
             else:
                 self._watching_import = False
@@ -389,6 +410,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             if ust["done"]:
                 ok = ust["ok"]
                 msg = ust["msg"]
+                level = ust.get("level", "error")
                 self._update_state = None
                 if ok:
                     self.session.open(
@@ -397,13 +419,18 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
                         MessageBox.TYPE_INFO,
                         timeout=8,
                     )
+                elif level == "info":
+                    self.session.open(MessageBox, msg, MessageBox.TYPE_INFO, timeout=8)
                 else:
                     self.session.open(MessageBox, msg, MessageBox.TYPE_ERROR, timeout=8)
             else:
                 still_active = True
 
         if not still_active:
-            self._ui_timer.stop()
+            try:
+                self._ui_timer.stop()
+            except Exception:
+                pass
 
     def openChannelSelector(self):
         try:
@@ -426,7 +453,9 @@ def sessionstart(reason, **kwargs):
 
 def main(session, **kwargs):
     try:
-        set_plugin_language(config.plugins.epg_pro_mizouh1984.language.value, persist=False)
+        cfg = getattr(getattr(config, "plugins", None), "epg_pro_mizouh1984", None)
+        if cfg and hasattr(cfg, "language") and cfg.language is not None:
+            set_plugin_language(cfg.language.value, persist=False)
         def open_settings(on_done=None):
             if on_done:
                 session.openWithCallback(on_done, EPGProMizouh1984SettingsScreen)
@@ -435,11 +464,19 @@ def main(session, **kwargs):
         session.open(BouquetSelectorScreen, open_settings_cb=open_settings)
     except Exception as exc:
         logger = setup_logger()
-        logger.error("Failed to open BouquetSelectorScreen:\n%s", traceback.format_exc())
+        tb_text = traceback.format_exc()
+        logger.error("Failed to open BouquetSelectorScreen:\n%s", tb_text)
+        origin = ""
+        try:
+            last_lines = [ln.strip() for ln in tb_text.strip().splitlines() if ln.strip().startswith("File ")]
+            if last_lines:
+                origin = "\n" + last_lines[-1]
+        except Exception:
+            origin = ""
         try:
             session.open(
                 MessageBox,
-                "EPG PRO mizouh1984 Error:\n%s\nCheck /var/log/epg-pro-mizouh1984.log" % str(exc),
+                "EPG PRO mizouh1984 Error:\n%s%s\nCheck /var/log/epg-pro-mizouh1984.log" % (str(exc), origin),
                 MessageBox.TYPE_ERROR,
                 timeout=10,
             )

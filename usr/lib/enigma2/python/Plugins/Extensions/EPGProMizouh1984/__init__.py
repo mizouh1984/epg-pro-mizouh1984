@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# EPG PRO mizouh1984 v2.10.0 for Enigma2 (Python 2 & Python 3)
+# EPG PRO mizouh1984 v12.10.5 for Enigma2 (Python 2 & Python 3)
 from __future__ import absolute_import, print_function
 import os
 import sys

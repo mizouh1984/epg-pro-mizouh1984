@@ -80,6 +80,8 @@ def load_manual_mappings():
         out = {}
         if isinstance(data, list):
             for row in data:
+                if not isinstance(row, dict):
+                    continue
                 src = (row.get("sourceName") or "").strip().lower()
                 xid = (row.get("xmltvId") or "").strip()
                 sref = (row.get("serviceRef") or "").strip()
@@ -88,7 +90,7 @@ def load_manual_mappings():
         elif isinstance(data, dict):
             for k, v in data.items():
                 if isinstance(v, dict) and v.get("serviceRef"):
-                    out[k.strip().lower()] = (v.get("xmltvId", ""), v.get("serviceRef", ""))
+                    out[str(k or "").strip().lower()] = (str(v.get("xmltvId") or ""), str(v.get("serviceRef") or ""))
         return out
     except Exception:
         return {}
@@ -101,15 +103,15 @@ def save_manual_mapping(source_name, xmltv_id, service_ref):
             with open(MANUAL_MAPPINGS_PATH, "r") as fp:
                 existing = json.load(fp)
                 if isinstance(existing, list):
-                    records = existing
+                    records = [r for r in existing if isinstance(r, dict)]
         except Exception:
             records = []
-    key = source_name.strip().lower()
-    records = [r for r in records if (r.get("sourceName") or "").strip().lower() != key]
+    key = (source_name or "").strip().lower()
+    records = [r for r in records if isinstance(r, dict) and (r.get("sourceName") or "").strip().lower() != key]
     records.append({
-        "sourceName": source_name.strip(),
-        "xmltvId": xmltv_id.strip(),
-        "serviceRef": service_ref.strip(),
+        "sourceName": (source_name or "").strip(),
+        "xmltvId": (xmltv_id or "").strip(),
+        "serviceRef": (service_ref or "").strip(),
     })
     if not os.path.exists("/etc/epg-pro-mizouh1984"):
         os.makedirs("/etc/epg-pro-mizouh1984")
@@ -168,7 +170,9 @@ def _load_lamedb_services():
 
 
 def _extract_sref_lookup_key(sref):
-    parts = sref.strip().split(":")
+    if not sref:
+        return ""
+    parts = str(sref).strip().split(":")
     if len(parts) >= 7:
         sid = (parts[3].lstrip("0") or "0").upper()
         tsid = (parts[4].lstrip("0") or "0").upper()

@@ -7,10 +7,26 @@ import threading
 
 try:
     from urllib.request import urlopen, Request
+    from urllib.error import HTTPError
 except ImportError:
-    from urllib2 import urlopen, Request
+    from urllib2 import urlopen, Request, HTTPError
 
+from . import _
 from .EPGImport import setup_logger, _urlopen_compat
+
+PLUGIN_DIR = "/usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984"
+OTA_PLUGIN_FILES = (
+    "BouquetSelector.py",
+    "plugin.py",
+    "ChannelSelector.py",
+    "EPGImport.py",
+    "EPGScheduler.py",
+    "EPGUpdater.py",
+    "SmartMapper.py",
+    "SatelliteScanner.py",
+    "__init__.py",
+    "skin.xml",
+)
 
 
 def _parse_ver(v):
@@ -28,90 +44,116 @@ def is_newer_version(latest, current):
     return bool(latest and str(latest).strip() != str(current).strip())
 
 
-def _is_deb_system():
-    return os.path.exists("/usr/bin/dpkg") and not os.path.exists("/usr/bin/opkg")
-
-
 class EPGUpdaterManager(object):
-    """Downloads latest .ipk/.deb and famous EPG channel updates directly from GitHub."""
+    """Downloads latest .ipk or raw GitHub OTA updates & bouquets cleanly with 404 resilience."""
 
-    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="2.10.1"):
+    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="12.10.5"):
         self.repo = (repo or "mizouh1984/epg-pro-mizouh1984").strip("/")
-        self.branch = branch
+        self.branch = (branch or "main").strip()
         self.current_version = current_version
         self.logger = setup_logger()
-        self._headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/%s)" % self.current_version,
-            "Accept": "application/vnd.github+json",
-        }
+        self._headers = {"User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/%s)" % self.current_version}
 
-    def get_version_url(self):
-        return "https://raw.githubusercontent.com/%s/%s/version.json" % (self.repo, self.branch)
+    def get_version_url(self, branch=None):
+        br = (branch or self.branch or "main").strip()
+        return "https://raw.githubusercontent.com/%s/%s/version.json" % (self.repo, br)
 
-    def get_release_api_url(self):
-        return "https://api.github.com/repos/%s/releases/latest" % self.repo
+    def _fetch_remote_manifest(self):
+        """Try version.json on configured branch, then master fallback, then GitHub Releases API."""
+        branches = []
+        for b in (self.branch, "main", "master"):
+            if b and b not in branches:
+                branches.append(b)
 
-    def _fetch_latest_metadata(self, timeout=12):
-        """Fetch latest release directly from GitHub Releases API, falling back to version.json."""
-        latest = self.current_version
-        pkg_url = ""
-        changelog = ""
-        channels_url = ""
-        sources_url = ""
+        last_exc = None
+        all_404 = True
 
-        # 1. الجلب المباشر من GitHub Releases API (لا يقع في 404 بسبب أسماء الملفات)
+        for br in branches:
+            url = self.get_version_url(br)
+            try:
+                resp = _urlopen_compat(Request(url, headers=self._headers), timeout=10)
+                meta = json.loads(resp.read().decode("utf-8"))
+                if isinstance(meta, dict) and meta.get("version"):
+                    meta["_branch"] = br
+                    return meta, False, None
+            except HTTPError as herr:
+                last_exc = herr
+                if getattr(herr, "code", 0) != 404:
+                    all_404 = False
+            except Exception as exc:
+                last_exc = exc
+                all_404 = False
+
+        # Fallback to GitHub Releases API
         try:
-            req = Request(self.get_release_api_url(), headers=self._headers)
-            resp = _urlopen_compat(req, timeout=timeout)
+            api_url = "https://api.github.com/repos/%s/releases/latest" % self.repo
+            resp = _urlopen_compat(Request(api_url, headers=self._headers), timeout=10)
             rel = json.loads(resp.read().decode("utf-8"))
-            tag = str(rel.get("tag_name", "")).strip().lstrip("vV")
-            if tag:
-                latest = tag
-            changelog = rel.get("body", "") or ""
-            want_ext = ".deb" if _is_deb_system() else ".ipk"
-            fallback_ipk = ""
-            for asset in rel.get("assets", []):
-                dl = asset.get("browser_download_url", "")
-                if dl.endswith(want_ext):
-                    pkg_url = dl
-                    break
-                if dl.endswith(".ipk"):
-                    fallback_ipk = dl
-            if not pkg_url:
-                pkg_url = fallback_ipk
+            if isinstance(rel, dict) and rel.get("tag_name"):
+                ipk_url = ""
+                for asset in (rel.get("assets") or []):
+                    if isinstance(asset, dict) and str(asset.get("name", "")).lower().endswith(".ipk"):
+                        ipk_url = asset.get("browser_download_url", "")
+                        break
+                br = branches[0] if branches else "main"
+                return {
+                    "version": str(rel.get("tag_name", self.current_version)).lstrip("vV"),
+                    "changelog": str(rel.get("body") or ""),
+                    "ipk_url": ipk_url,
+                    "channels_url": "https://raw.githubusercontent.com/%s/%s/etc/epg-pro-mizouh1984/custom.channels.xml" % (self.repo, br),
+                    "sources_url": "https://raw.githubusercontent.com/%s/%s/etc/epg-pro-mizouh1984/custom.sources.xml" % (self.repo, br),
+                    "_branch": br,
+                }, False, None
+        except HTTPError as herr:
+            last_exc = herr
+            if getattr(herr, "code", 0) != 404:
+                all_404 = False
         except Exception as exc:
-            self.logger.info("GitHub Releases API check fallback to version.json: %s", exc)
+            last_exc = exc
+            all_404 = False
 
-        # 2. قراءة version.json للروابط الإضافية (channels/sources) أو كبديل احتياطي
-        try:
-            req_v = Request(self.get_version_url(), headers=self._headers)
-            resp_v = _urlopen_compat(req_v, timeout=timeout)
-            meta = json.loads(resp_v.read().decode("utf-8"))
-            if not pkg_url:
-                latest = str(meta.get("version", latest)).lstrip("vV")
-                pkg_url = meta.get("ipk_url", "")
-                if not changelog:
-                    changelog = meta.get("changelog", "")
-            channels_url = meta.get("channels_url", "")
-            sources_url = meta.get("sources_url", "")
-        except Exception as exc:
-            if not pkg_url:
-                raise exc
+        return None, all_404, last_exc
 
-        return {
-            "version": latest,
-            "pkg_url": pkg_url,
-            "changelog": changelog,
-            "channels_url": channels_url,
-            "sources_url": sources_url,
-        }
+    def _sync_raw_plugin_files(self, branch, on_status=None):
+        """Fallback OTA sync when GitHub repo has raw source files without a built Release .ipk."""
+        if not os.path.exists(PLUGIN_DIR):
+            return 0
+        updated_files = 0
+        for fname in OTA_PLUGIN_FILES:
+            raw_url = "https://raw.githubusercontent.com/%s/%s/usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/%s" % (
+                self.repo, branch, fname
+            )
+            try:
+                if on_status:
+                    on_status("Syncing %s..." % fname)
+                data = _urlopen_compat(Request(raw_url, headers=self._headers), timeout=12).read()
+                if data and (fname.endswith(".py") or fname.endswith(".xml")):
+                    target = os.path.join(PLUGIN_DIR, fname)
+                    tmp_path = target + ".tmp"
+                    with open(tmp_path, "wb") as fp:
+                        fp.write(data)
+                    os.replace(tmp_path, target) if hasattr(os, "replace") else os.rename(tmp_path, target)
+                    for pyc in (target + "c", target + "o"):
+                        if os.path.exists(pyc):
+                            try:
+                                os.remove(pyc)
+                            except Exception:
+                                pass
+                    updated_files += 1
+            except Exception:
+                pass
+        return updated_files
 
     def check_version_async(self, on_result=None):
         def worker():
             try:
-                meta = self._fetch_latest_metadata(timeout=8)
-                latest = meta["version"]
-                changelog = meta["changelog"]
+                meta, _all_404, exc = self._fetch_remote_manifest()
+                if not meta:
+                    if on_result:
+                        on_result(False, self.current_version, "", str(exc or "Not found"))
+                    return
+                latest = meta.get("version", self.current_version)
+                changelog = meta.get("changelog", "")
                 has_upd = is_newer_version(latest, self.current_version)
                 if on_result:
                     on_result(has_upd, latest, changelog, "")
@@ -127,78 +169,83 @@ class EPGUpdaterManager(object):
     def check_and_install_async(self, on_status=None, on_done=None):
         def worker():
             try:
-                meta = self._fetch_latest_metadata(timeout=15)
-                latest = meta["version"]
-                pkg_url = meta["pkg_url"]
-                channels_url = meta["channels_url"]
-                sources_url = meta["sources_url"]
+                meta, all_404, exc = self._fetch_remote_manifest()
+                if not meta:
+                    if all_404:
+                        info_msg = _(
+                            "No online update published on GitHub (%s) yet.\nLocal EPG bouquets & feeds work normally."
+                        ) % self.repo
+                        self.logger.info("OTA check: GitHub repo '%s' returned 404 (not published yet).", self.repo)
+                        if on_done:
+                            on_done(False, info_msg, "info")
+                        return
+                    raise exc if exc else RuntimeError("Unable to reach update server")
+
+                branch = meta.get("_branch") or self.branch or "main"
+                latest = str(meta.get("version") or self.current_version)
+                ipk_url = str(meta.get("ipk_url") or "").strip()
+                channels_url = str(meta.get("channels_url") or "").strip()
+                sources_url = str(meta.get("sources_url") or "").strip()
 
                 if not os.path.exists("/etc/epg-pro-mizouh1984"):
                     os.makedirs("/etc/epg-pro-mizouh1984")
 
-                # تحديث قائمة القنوات والمصادر بأمان (تجاوز 404 في الملفات الثانوية حتى لا يوقف تحديث البلوغين)
                 if channels_url:
                     try:
                         if on_status:
                             on_status("Updating famous EPG bouquets list...")
                         ch_data = _urlopen_compat(Request(channels_url, headers=self._headers), timeout=15).read()
-                        if ch_data:
+                        if ch_data and b"<channel" in ch_data:
                             with open("/etc/epg-pro-mizouh1984/custom.channels.xml", "wb") as fp:
                                 fp.write(ch_data)
-                    except Exception as ch_exc:
-                        self.logger.warning("Optional channels_url skipped: %s", ch_exc)
+                    except Exception as c_exc:
+                        self.logger.warning("channels_url skipped (%s): %s", channels_url, c_exc)
 
                 if sources_url:
                     try:
                         src_data = _urlopen_compat(Request(sources_url, headers=self._headers), timeout=15).read()
-                        if src_data:
+                        if src_data and b"<source" in src_data:
                             with open("/etc/epg-pro-mizouh1984/custom.sources.xml", "wb") as fp:
                                 fp.write(src_data)
-                    except Exception as src_exc:
-                        self.logger.warning("Optional sources_url skipped: %s", src_exc)
+                    except Exception as s_exc:
+                        self.logger.warning("sources_url skipped (%s): %s", sources_url, s_exc)
 
-                if is_newer_version(latest, self.current_version) and pkg_url:
-                    is_deb = pkg_url.endswith(".deb") or _is_deb_system()
-                    ext_label = ".deb" if is_deb else ".ipk"
-                    if on_status:
-                        on_status("Downloading v%s %s package..." % (latest, ext_label))
+                if is_newer_version(latest, self.current_version):
+                    installed = False
+                    if ipk_url:
+                        try:
+                            if on_status:
+                                on_status("Downloading v%s .ipk package..." % latest)
+                            ipk_path = "/tmp/epg_pro_mizouh1984_update.ipk"
+                            ipk_data = _urlopen_compat(Request(ipk_url, headers=self._headers), timeout=30).read()
+                            if ipk_data:
+                                with open(ipk_path, "wb") as fp:
+                                    fp.write(ipk_data)
+                                if on_status:
+                                    on_status("Installing v%s via opkg..." % latest)
+                                rc = subprocess.call(["opkg", "install", "--force-overwrite", "--force-reinstall", ipk_path])
+                                if rc == 0:
+                                    installed = True
+                        except Exception as ipk_exc:
+                            self.logger.warning("IPK download failed (%s), trying raw OTA sync...", ipk_exc)
 
-                    pkg_path = "/tmp/epg_pro_mizouh1984_update" + ext_label
-                    pkg_data = _urlopen_compat(Request(pkg_url, headers=self._headers), timeout=30).read()
-                    if not pkg_data or len(pkg_data) < 512:
-                        raise RuntimeError("Downloaded package is empty or invalid")
+                    if not installed:
+                        synced = self._sync_raw_plugin_files(branch, on_status=on_status)
+                        if synced == 0 and not ipk_url:
+                            raise RuntimeError("No downloadable release .ipk or raw source files found for v%s" % latest)
 
-                    with open(pkg_path, "wb") as fp:
-                        fp.write(pkg_data)
-
-                    if on_status:
-                        on_status("Installing v%s..." % latest)
-
-                    if is_deb:
-                        rc = subprocess.call(["dpkg", "-i", "--force-overwrite", pkg_path])
-                    else:
-                        rc = subprocess.call(["opkg", "install", "--force-overwrite", "--force-reinstall", pkg_path])
-
-                    try:
-                        os.remove(pkg_path)
-                    except Exception:
-                        pass
-
-                    if rc != 0:
-                        raise RuntimeError("Package installer exited with code %d" % rc)
-
-                    msg = "Updated to v%s. Restart Enigma2 GUI." % latest
+                    msg = _("Updated to v%s. Restart Enigma2 GUI.") % latest
                 else:
-                    msg = "Bouquets synced! Plugin v%s is up to date." % self.current_version
+                    msg = _("Bouquets synced! Plugin v%s is up to date.") % self.current_version
 
                 self.logger.info("OTA Updater: %s", msg)
                 if on_done:
-                    on_done(True, msg)
+                    on_done(True, msg, "info")
             except Exception as exc:
                 err_msg = "Update failed: %s" % exc
                 self.logger.error(err_msg)
                 if on_done:
-                    on_done(False, err_msg)
+                    on_done(False, err_msg, "error")
 
         t = threading.Thread(target=worker)
         t.daemon = True

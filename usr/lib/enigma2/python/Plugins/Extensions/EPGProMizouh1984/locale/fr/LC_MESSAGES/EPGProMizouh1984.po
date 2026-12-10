@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: EPG PRO mizouh1984 2.10.0\n"
+"Project-Id-Version: EPG PRO mizouh1984 12.10.5\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -206,3 +206,27 @@ msgstr "Import en arrière-plan lancé — vous serez averti à la fin."
 
 msgid "EPG PRO mizouh1984: Import completed! %d events (%d ch) in %.1fs (%d errors)"
 msgstr "EPG PRO mizouh1984 : Import terminé ! %d évts (%d ch) en %.1fs (%d err)"
+
+msgid "Check Online Updates on Startup"
+msgstr "Vérifier les mises à jour au démarrage"
+
+msgid "Online update check: Disabled in Menu"
+msgstr "Vérification en ligne : désactivée"
+
+msgid "No online update published on GitHub (%s) yet.\nLocal EPG bouquets & feeds work normally."
+msgstr "Aucune mise à jour publiée sur GitHub (%s) pour le moment.\nLes flux EPG locaux fonctionnent normalement."
+
+msgid "Updated to v%s. Restart Enigma2 GUI."
+msgstr "Mis à jour vers v%s. Redémarrez Enigma2."
+
+msgid "Bouquets synced! Plugin v%s is up to date."
+msgstr "Bouquets synchronisés ! Plugin v%s à jour."
+
+msgid "Failed to save bouquets: %s"
+msgstr "Échec de sauvegarde : %s"
+
+msgid "Background import started..."
+msgstr "Import en arrière-plan lancé..."
+
+msgid "EPG PRO mizouh1984 Complete\nEvents: %d | Channels: %d\nDuration: %.1fs | Errors: %d"
+msgstr "EPG PRO mizouh1984 Terminé\nÉvts : %d | Chaînes : %d\nDurée : %.1fs | Erreurs : %d"

@@ -113,20 +113,25 @@ def setup_logger():
 def parse_xmltv_timestamp(ts_str):
     if not ts_str:
         return None
-    parts = ts_str.strip().split()
-    digits = parts[0][:14]
-    if len(digits) < 12:
+    try:
+        parts = str(ts_str).strip().split()
+        if not parts:
+            return None
+        digits = parts[0][:14]
+        if len(digits) < 12 or not digits.isdigit():
+            return None
+        if len(digits) == 12:
+            digits += "00"
+        dt = datetime.strptime(digits, "%Y%m%d%H%M%S")
+        offset_sec = 0
+        if len(parts) > 1 and len(parts[1]) == 5 and parts[1][0] in ("+", "-"):
+            sign = 1 if parts[1][0] == "+" else -1
+            oh = int(parts[1][1:3])
+            om = int(parts[1][3:5])
+            offset_sec = sign * (oh * 3600 + om * 60)
+        return int(calendar.timegm(dt.timetuple())) - offset_sec
+    except Exception:
         return None
-    if len(digits) == 12:
-        digits += "00"
-    dt = datetime.strptime(digits, "%Y%m%d%H%M%S")
-    offset_sec = 0
-    if len(parts) > 1 and len(parts[1]) == 5 and parts[1][0] in ("+", "-"):
-        sign = 1 if parts[1][0] == "+" else -1
-        oh = int(parts[1][1:3])
-        om = int(parts[1][3:5])
-        offset_sec = sign * (oh * 3600 + om * 60)
-    return int(calendar.timegm(dt.timetuple())) - offset_sec
 
 
 class EPGImportEngine(object):
@@ -254,7 +259,7 @@ class EPGImportEngine(object):
 
     def _open_url_bytes(self, url, etag_meta=None):
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/2.10.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/12.10.5)",
             "Accept": "*/*",
         }
         if etag_meta:
@@ -303,8 +308,11 @@ class EPGImportEngine(object):
 
         if fmt == "zip" or lower_url.endswith(".zip") or raw_bytes[:4] == b"PK\x03\x04":
             zf = zipfile.ZipFile(mem_buf, "r")
-            xml_names = [n for n in zf.namelist() if n.lower().endswith(".xml")]
-            target_name = xml_names[0] if xml_names else zf.namelist()[0]
+            names = zf.namelist()
+            if not names:
+                raise ValueError("Empty zip archive")
+            xml_names = [n for n in names if n.lower().endswith(".xml")]
+            target_name = xml_names[0] if xml_names else names[0]
             return zf.open(target_name, "r"), zf, new_etag, False
 
         if fmt == "gz" or lower_url.endswith(".gz") or raw_bytes[:2] == b"\x1f\x8b":
@@ -316,6 +324,10 @@ class EPGImportEngine(object):
         return mem_buf, None, new_etag, False
 
     def _push_epg_events(self, sref, evts):
+        if self.epgcache is None:
+            self.epgcache = eEPGCache.getInstance()
+        if self.epgcache is None or not evts:
+            return
         sref_n = _native_s(sref)
         if hasattr(self.epgcache, "importEvent"):
             try:
@@ -327,6 +339,12 @@ class EPGImportEngine(object):
                     return
                 except Exception:
                     pass
+                if hasattr(self.epgcache, "importEvents"):
+                    try:
+                        self.epgcache.importEvents([sref_n], evts)
+                        return
+                    except Exception:
+                        pass
                 for evt in evts:
                     try:
                         self.epgcache.importEvent(sref_n, evt)
@@ -390,10 +408,11 @@ class EPGImportEngine(object):
             batch_size = ctx["batch_size"]
             fuzzy_active = bool(ctx["fuzzy_enabled"] and receiver_index)
 
-            for event, elem in iterparse(stream, events=("end",)):
+            for _event, elem in iterparse(stream, events=("end",)):
+                attrib = elem.attrib or {}
                 if elem.tag == "channel":
                     if fuzzy_active:
-                        ch_id = elem.attrib.get("id", "").strip()
+                        ch_id = (attrib.get("id") or "").strip()
                         if ch_id and ch_id not in seen_fuzzy_ids:
                             seen_fuzzy_ids.add(ch_id)
                             dn = elem.find("display-name")
@@ -416,11 +435,11 @@ class EPGImportEngine(object):
                                         refs.append(sref)
                         local_fuzzy_adds.clear()
 
-                    ch_id = elem.attrib.get("channel", "").strip()
+                    ch_id = (attrib.get("channel") or "").strip()
                     sref_list = channel_map.get(ch_id)
                     if sref_list:
-                        start_ts = parse_xmltv_timestamp(elem.attrib.get("start"))
-                        stop_ts = parse_xmltv_timestamp(elem.attrib.get("stop"))
+                        start_ts = parse_xmltv_timestamp(attrib.get("start"))
+                        stop_ts = parse_xmltv_timestamp(attrib.get("stop"))
                         if start_ts and stop_ts and min_epoch <= start_ts <= max_epoch:
                             duration = max(60, stop_ts - start_ts)
                             title_el = elem.find("title")
