@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <sources>
   <sourcecat sourcecatname="EPG PRO mizouh1984 — Satellite-Aware XMLTV Feeds">
+    <source type="gz" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>beIN Sports MENA &amp; Alkass 1–8 (epgshare01)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>MENA Full 7.0W/26E (MBC / OSN / AD Sports / Rotana / Al Jazeera)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Saudi &amp; Gulf 26.0E/7.0W (MBC Masr / Iraq / Drama / Shahid)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz</url>
+    </source>
     <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
       <description>Astra 19.2E France (Canal+ / TNT / RMC / beIN FR)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz</url>
@@ -29,22 +41,6 @@
       <description>Hotbird 13.0E Poland (Polsat Sport / Canal+ PL / Eleven)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz</url>
     </source>
-    <source type="xml" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="0">
-      <description>Local USB / HDD Custom XMLTV</description>
-      <url>/media/hdd/epg/custom_local.xml</url>
-    </source>
-    <source type="gz" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>beIN Sports MENA &amp; Alkass 1–8 (epgshare01)</description>
-      <url>https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz</url>
-    </source>
-    <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>MENA Full 7.0W/26E (MBC / OSN / AD Sports / Rotana / Al Jazeera)</description>
-      <url>https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz</url>
-    </source>
-    <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>Saudi &amp; Gulf 26.0E/7.0W (MBC Masr / Iraq / Drama / Shahid)</description>
-      <url>https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz</url>
-    </source>
     <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
       <description>Eutelsat 16.0E Croatia (MAXtv / Arena Sport HR / HRT / Nova / RTL)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_HR1.xml.gz</url>
@@ -57,13 +53,61 @@
       <description>Eutelsat 16.0E Serbia &amp; Balkans (Total TV / Pink / Arena Premium / RTS)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_RS1.xml.gz</url>
     </source>
-    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>Eutelsat 16.0E Slovakia &amp; CZ (AntikSat / Orange / JOJ / Jednotka)</description>
+    <source type="gz" sat="16.0E,0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E / Thor 0.8W Slovakia &amp; CZ (AntikSat / Orange / JOJ / Jednotka)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_SK1.xml.gz</url>
     </source>
-    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>Eutelsat 16.0E Romania (Freesat RO / PRO TV / Digi Sport / TVR)</description>
+    <source type="gz" sat="16.0E,0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E / Thor 0.8W Romania (Freesat RO / Focus Sat / Digi Sport / TVR)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz</url>
+    </source>
+    <source type="gz" sat="13.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Hotbird 13.0E Switzerland (SRG SSR / RTS / SRF / RSI / Kabelio)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz</url>
+    </source>
+    <source type="gz" sat="13.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Hotbird 13.0E Greece (Nova / Novasports / Novacinema / MEGA / ANT1)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_GR1.xml.gz</url>
+    </source>
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E Austria (ORF 1/2/Sport+ / ServusTV / Puls 4 / ATV)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_AT1.xml.gz</url>
+    </source>
+    <source type="gz" sat="19.2E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Astra 19.2E Netherlands (Canal Digitaal / NPO / RTL NL / ESPN / Film1)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz</url>
+    </source>
+    <source type="gz" sat="16.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Eutelsat 16.0E Bosnia &amp; BH (Hayat / Nova BH / Face TV / OBN / FTV)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_BA1.xml.gz</url>
+    </source>
+    <source type="gz" sat="0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Thor 0.8W Norway (Allente / NRK 1-3 / TV2 / V Sport NO)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_NO1.xml.gz</url>
+    </source>
+    <source type="gz" sat="0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Thor 0.8W Sweden (Allente / SVT1-2 / TV4 / Kanal 5 / V Sport SE)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz</url>
+    </source>
+    <source type="gz" sat="0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Thor 0.8W Denmark (Allente / DR1-2 / TV3 DK / Canal 9 / Eurosport)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz</url>
+    </source>
+    <source type="gz" sat="0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Thor 0.8W Finland (Allente / YLE TV1 / MTV3 / Nelonen / V Sport FI)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_FI1.xml.gz</url>
+    </source>
+    <source type="gz" sat="0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Thor 0.8W Hungary (Direct One / M1 / M4 Sport / Spíler / Sport1-2 / HBO)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_HU1.xml.gz</url>
+    </source>
+    <source type="gz" sat="0.8W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Thor 0.8W Czechia &amp; Slovakia (Freesat / ČT1-2-Sport / Nova Sport / HBO CZ)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz</url>
+    </source>
+    <source type="xml" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="0">
+      <description>Local USB / HDD Custom XMLTV</description>
+      <url>/media/hdd/epg/custom_local.xml</url>
     </source>
   </sourcecat>
 </sources>

@@ -47,8 +47,8 @@ def is_newer_version(latest, current):
 class EPGUpdaterManager(object):
     """Downloads latest .ipk or raw GitHub OTA updates & bouquets cleanly with 404 resilience."""
 
-    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="12.10.5"):
-        self.repo = (repo or "mizouh1984/epg-pro-mizouh1984").strip("/")
+    def __init__(self, repo="hamouzmizou/epg-pro-mizouh1984", branch="main", current_version="12.11"):
+        self.repo = (repo or "hamouzmizou/epg-pro-mizouh1984").strip("/")
         self.branch = (branch or "main").strip()
         self.current_version = current_version
         self.logger = setup_logger()

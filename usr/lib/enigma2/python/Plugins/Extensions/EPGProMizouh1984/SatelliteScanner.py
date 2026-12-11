@@ -9,6 +9,8 @@ SATELLITES_XML = "/etc/tuxbox/satellites.xml"
 
 # Mapping of Enigma2 DVB orbital degrees (tenths of degree) & namespace prefixes
 ORBITAL_MAP = {
+    -8: "0.8W",
+    3592: "0.8W",
     -70: "7.0W",
     3530: "7.0W",
     -80: "8.0W",
@@ -29,6 +31,9 @@ ORBITAL_MAP = {
 }
 
 NAMESPACE_SAT_MAP = {
+    "E080000": "0.8W",
+    "0E080000": "0.8W",
+    "FFF80000": "0.8W",
     "DCA0000": "7.0W",
     "0DCA0000": "7.0W",
     "D7A0000": "7.0W",
@@ -93,7 +98,7 @@ def detect_installed_satellites():
                         for n in nums:
                             try:
                                 val = int(n)
-                                if abs(val) >= 10:
+                                if abs(val) >= 1:
                                     detected.add(orbital_int_to_label(val))
                             except Exception:
                                 pass
@@ -124,5 +129,5 @@ def detect_installed_satellites():
             pass
 
     if not detected:
-        return set(["7.0W", "25.5E", "26.0E", "13.0E", "19.2E", "28.2E", "42.0E", "16.0E"])
+        return set(["0.8W", "7.0W", "25.5E", "26.0E", "13.0E", "16.0E", "19.2E", "28.2E", "42.0E"])
     return detected

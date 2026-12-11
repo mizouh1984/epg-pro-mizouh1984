@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: EPG PRO mizouh1984 12.10.5\n"
+"Project-Id-Version: EPG PRO mizouh1984 12.11\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

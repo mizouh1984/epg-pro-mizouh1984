@@ -31,7 +31,7 @@ from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "12.10.5"
+PLUGIN_VERSION = "12.11"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
@@ -260,7 +260,7 @@ class BouquetSelectorScreen(Screen):
             detected_sats = sorted(list(detect_installed_satellites() or []))
         except Exception:
             detected_sats = []
-        self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
+        self.sats_text = ", ".join(detected_sats) if detected_sats else "0.8W, 7.0W, 25.5E, 26.0E, 13.0E, 16.0E, 19.2E, 28.2E, 42.0E"
 
         self["key_red"] = StaticText("")
         self["key_green"] = StaticText("")
@@ -323,7 +323,7 @@ class BouquetSelectorScreen(Screen):
             val = (cfg.github_repo.value or "").strip()
             if val:
                 return val
-        return "mizouh1984/epg-pro-mizouh1984"
+        return "hamouzmizou/epg-pro-mizouh1984"
 
     def refresh_ui_texts(self):
         self.setTitle(_("EPG PRO mizouh1984 — Bouquets"))

@@ -61,7 +61,11 @@ FALLBACK_MIRRORS = {
     "epg_ripper_SA2.xml.gz": "https://www.open-epg.com/files/saudiarabia.xml.gz",
     "epg_ripper_FR1.xml.gz": "https://www.open-epg.com/files/france.xml.gz",
     "epg_ripper_DE1.xml.gz": "https://www.open-epg.com/files/germany.xml.gz",
+    "epg_ripper_AT1.xml.gz": "https://www.open-epg.com/files/austria.xml.gz",
+    "epg_ripper_NL1.xml.gz": "https://www.open-epg.com/files/netherlands.xml.gz",
     "epg_ripper_IT1.xml.gz": "https://www.open-epg.com/files/italy.xml.gz",
+    "epg_ripper_CH1.xml.gz": "https://www.open-epg.com/files/switzerland.xml.gz",
+    "epg_ripper_GR1.xml.gz": "https://www.open-epg.com/files/greece.xml.gz",
     "epg_ripper_ES1.xml.gz": "https://www.open-epg.com/files/spain.xml.gz",
     "epg_ripper_UK1.xml.gz": "https://www.open-epg.com/files/unitedkingdom.xml.gz",
     "epg_ripper_TR1.xml.gz": "https://www.open-epg.com/files/turkey.xml.gz",
@@ -69,8 +73,15 @@ FALLBACK_MIRRORS = {
     "epg_ripper_HR1.xml.gz": "https://www.open-epg.com/files/croatia.xml.gz",
     "epg_ripper_AL1.xml.gz": "https://www.open-epg.com/files/albania.xml.gz",
     "epg_ripper_RS1.xml.gz": "https://www.open-epg.com/files/serbia.xml.gz",
+    "epg_ripper_BA1.xml.gz": "https://www.open-epg.com/files/bosnia.xml.gz",
     "epg_ripper_SK1.xml.gz": "https://www.open-epg.com/files/slovakia.xml.gz",
     "epg_ripper_RO1.xml.gz": "https://www.open-epg.com/files/romania.xml.gz",
+    "epg_ripper_NO1.xml.gz": "https://www.open-epg.com/files/norway.xml.gz",
+    "epg_ripper_SE1.xml.gz": "https://www.open-epg.com/files/sweden.xml.gz",
+    "epg_ripper_DK1.xml.gz": "https://www.open-epg.com/files/denmark.xml.gz",
+    "epg_ripper_FI1.xml.gz": "https://www.open-epg.com/files/finland.xml.gz",
+    "epg_ripper_HU1.xml.gz": "https://www.open-epg.com/files/hungary.xml.gz",
+    "epg_ripper_CZ1.xml.gz": "https://www.open-epg.com/files/czech.xml.gz",
 }
 
 
@@ -259,7 +270,7 @@ class EPGImportEngine(object):
 
     def _open_url_bytes(self, url, etag_meta=None):
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/12.10.5)",
+            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/12.11)",
             "Accept": "*/*",
         }
         if etag_meta:

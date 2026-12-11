@@ -1,8 +1,8 @@
 {
-  "version": "12.10.5",
-  "released": "2026-12-10",
-  "ipk_url": "https://github.com/mizouh1984/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_12.10.5_all.ipk",
-  "channels_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.channels.xml",
-  "sources_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.sources.xml",
-  "changelog": "v12.10.5: Full EGAMI/OpenATV/OpenPLi compatibility (replaced SelectionList with skin-independent CompatCheckList fixing NoneType subscript error), resilient multi-branch & Release-API OTA updater with raw file sync + friendly 404 offline handling, and startup update toggle in Settings."
+  "version": "12.11",
+  "released": "2026-12-11",
+  "ipk_url": "https://github.com/hamouzmizou/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_12.11_all.ipk",
+  "channels_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.channels.xml",
+  "sources_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.sources.xml",
+  "changelog": "v12.11: Added 17 new bouquets (145 channels & live XMLTV sources + mirrors) across Nilesat 7.0W, Hotbird 13.0E, Astra 19.2E, Eutelsat 16D/16A 16.0E, and Thor 0.8W (Allente Nordic, Direct One, Freesat CZ/SK) with automatic 0.8W satellite detection, plus EGAMI/OpenATV CompatCheckList & 404-resilient OTA fixes."
 }

@@ -32,7 +32,7 @@ from .ChannelSelector import ChannelSelectorScreen
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "12.10.5"
+PLUGIN_VERSION = "12.11"
 
 # Proper Enigma2 ConfigClock default as epoch timestamp (list [H, M] internally)
 _DEFAULT_CLOCK_TS = int(time.mktime((2020, 1, 1, 4, 0, 0, 0, 0, -1)))
@@ -67,7 +67,7 @@ config.plugins.epg_pro_mizouh1984.max_days = ConfigInteger(default=7, limits=(1,
 config.plugins.epg_pro_mizouh1984.clear_old = ConfigYesNo(default=False)
 config.plugins.epg_pro_mizouh1984.strip_desc = ConfigYesNo(default=True)
 config.plugins.epg_pro_mizouh1984.max_desc_len = ConfigInteger(default=420, limits=(120, 2000))
-config.plugins.epg_pro_mizouh1984.github_repo = ConfigText(default="mizouh1984/epg-pro-mizouh1984", fixed_size=False)
+config.plugins.epg_pro_mizouh1984.github_repo = ConfigText(default="hamouzmizou/epg-pro-mizouh1984", fixed_size=False)
 config.plugins.epg_pro_mizouh1984.language = ConfigSelection(
     default=_SAVED_LANG,
     choices=[
@@ -169,7 +169,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
             detected_sats = sorted(list(detect_installed_satellites() or []))
         except Exception:
             detected_sats = []
-        self.sats_text = ", ".join(detected_sats) if detected_sats else "7.0W, 25.5E, 26.0E, 13.0E, 19.2E, 28.2E, 42.0E, 16.0E"
+        self.sats_text = ", ".join(detected_sats) if detected_sats else "0.8W, 7.0W, 25.5E, 26.0E, 13.0E, 16.0E, 19.2E, 28.2E, 42.0E"
 
         self["key_red"] = StaticText("")
         self["key_green"] = StaticText("")
@@ -184,7 +184,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self["engine_mode_label"] = Label("")
         self["status_label"] = Label("")
         self["stats_label"] = Label("")
-        self["update_status"] = Label(_("GitHub Repo: %s") % "mizouh1984/epg-pro-mizouh1984")
+        self["update_status"] = Label(_("GitHub Repo: %s") % "hamouzmizou/epg-pro-mizouh1984")
         self["progress"] = ProgressBar()
 
         self.list = []
@@ -223,7 +223,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         self["key_info"].setText(_("INFO: Download Update"))
         self["version_label"].setText("EPG PRO mizouh1984 — %s" % _("Settings"))
         self["satellites_label"].setText(_("Satellites: %s") % self.sats_text)
-        self["channels_count_label"].setText(_("Active EPG Channels: %d") % 143)
+        self["channels_count_label"].setText(_("Active EPG Channels: %d") % 277)
         self["schedule_info_label"].setText(_("Daily Auto-Sync: %02d:%02d") % (4, 0))
         self["engine_mode_label"].setText(_("Engine: Delta + RAM (.gz/.xz/.zip) + %d Workers") % 3)
         self["status_label"].setText(_("Ready — Press Yellow to Import or INFO to Download Update"))
@@ -353,7 +353,7 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         msg = _("Checking GitHub for plugin & bouquet updates...")
         self["update_status"].setText(msg)
         self._update_state = {"msg": msg, "done": False, "ok": False, "level": "info"}
-        repo_val = (config.plugins.epg_pro_mizouh1984.github_repo.value or "").strip() or "mizouh1984/epg-pro-mizouh1984"
+        repo_val = (config.plugins.epg_pro_mizouh1984.github_repo.value or "").strip() or "hamouzmizou/epg-pro-mizouh1984"
         updater = EPGUpdaterManager(
             repo=repo_val,
             branch="main",
