@@ -12,7 +12,10 @@ import calendar
 import json
 import threading
 import logging
-from logging.handlers import RotatingFileHandler
+try:
+    from logging.handlers import RotatingFileHandler
+except ImportError:
+    RotatingFileHandler = None
 from datetime import datetime
 
 try:
@@ -118,7 +121,10 @@ def setup_logger():
         try:
             if not os.path.exists("/var/log"):
                 os.makedirs("/var/log")
-            handler = RotatingFileHandler(LOG_PATH, maxBytes=512 * 1024, backupCount=3)
+            if RotatingFileHandler is not None:
+                handler = RotatingFileHandler(LOG_PATH, maxBytes=512 * 1024, backupCount=3)
+            else:
+                handler = logging.FileHandler(LOG_PATH)
         except Exception:
             handler = logging.StreamHandler()
         formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
