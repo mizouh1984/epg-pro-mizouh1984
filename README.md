@@ -11,8 +11,8 @@ Full-HD **1920x1080** (with automatic 1280x720 HD fallback) XMLTV EPG Importer p
 
 ## Quick Install on Enigma2 (Telnet / SSH)
 ```sh
-wget -O /tmp/epg-pro-mizouh1984.ipk "https://github.com/hamouzmizou/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_3.0.0_all.ipk"
-opkg install --force-overwrite /tmp/epg-pro-mizouh1984.ipk
+wget -O /tmp/epg-pro-mizouh1984.ipk "https://github.com/mizouh1984/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_3.0.0_all.ipk"
+opkg install --force-overwrite --force-downgrade /tmp/epg-pro-mizouh1984.ipk
 ```
 
 Branch: `main`

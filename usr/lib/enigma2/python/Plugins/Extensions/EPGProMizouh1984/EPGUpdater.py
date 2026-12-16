@@ -61,8 +61,11 @@ def is_newer_version(latest, current, latest_epoch=None, current_epoch=PLUGIN_EP
 class EPGUpdaterManager(object):
     """Downloads latest .ipk or raw GitHub OTA updates & bouquets cleanly with 404 resilience."""
 
-    def __init__(self, repo="hamouzmizou/epg-pro-mizouh1984", branch="main", current_version="3.0.0"):
-        self.repo = (repo or "hamouzmizou/epg-pro-mizouh1984").strip("/")
+    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="3.0.0"):
+        raw_repo = (repo or "mizouh1984/epg-pro-mizouh1984").strip("/")
+        if not raw_repo or raw_repo.startswith("hamouzmizou/"):
+            raw_repo = "mizouh1984/epg-pro-mizouh1984"
+        self.repo = raw_repo
         self.branch = (branch or "main").strip()
         self.current_version = current_version
         self.logger = setup_logger()
@@ -187,12 +190,25 @@ class EPGUpdaterManager(object):
         t.daemon = True
         t.start()
 
+    def _resolve_release_ipk_url(self):
+        try:
+            api_url = "https://api.github.com/repos/%s/releases/latest" % self.repo
+            resp = _urlopen_compat(Request(api_url, headers=self._headers), timeout=10)
+            rel = json.loads(resp.read().decode("utf-8"))
+            if isinstance(rel, dict):
+                for asset in (rel.get("assets") or []):
+                    if isinstance(asset, dict) and str(asset.get("name", "")).lower().endswith(".ipk"):
+                        return str(asset.get("browser_download_url") or "").strip()
+        except Exception:
+            pass
+        return ""
+
     def check_and_install_async(self, on_status=None, on_done=None):
         def worker():
             try:
                 meta, all_404, exc = self._fetch_remote_manifest()
                 if not meta:
-                    if all_404:
+                    if all_404 or "404" in str(exc or ""):
                         info_msg = _(
                             "No online update available yet.\nLocal EPG bouquets & feeds work normally."
                         )
@@ -204,9 +220,9 @@ class EPGUpdaterManager(object):
 
                 branch = meta.get("_branch") or self.branch or "main"
                 latest = str(meta.get("version") or self.current_version)
-                ipk_url = str(meta.get("ipk_url") or "").strip()
-                channels_url = str(meta.get("channels_url") or "").strip()
-                sources_url = str(meta.get("sources_url") or "").strip()
+                ipk_url = str(meta.get("ipk_url") or "").strip().replace("hamouzmizou/epg-pro-mizouh1984", self.repo)
+                channels_url = str(meta.get("channels_url") or "").strip().replace("hamouzmizou/epg-pro-mizouh1984", self.repo)
+                sources_url = str(meta.get("sources_url") or "").strip().replace("hamouzmizou/epg-pro-mizouh1984", self.repo)
 
                 if not os.path.exists("/etc/epg-pro-mizouh1984"):
                     os.makedirs("/etc/epg-pro-mizouh1984")
@@ -234,27 +250,42 @@ class EPGUpdaterManager(object):
                 latest_epoch = meta.get("epoch", None)
                 if is_newer_version(latest, self.current_version, latest_epoch=latest_epoch):
                     installed = False
+                    candidate_urls = []
                     if ipk_url:
+                        candidate_urls.append(ipk_url)
+                    rel_ipk = self._resolve_release_ipk_url()
+                    if rel_ipk and rel_ipk not in candidate_urls:
+                        candidate_urls.append(rel_ipk)
+
+                    for cand_url in candidate_urls:
                         try:
                             if on_status:
                                 on_status("Downloading v%s .ipk package..." % latest)
                             ipk_path = "/tmp/epg_pro_mizouh1984_update.ipk"
-                            ipk_data = _urlopen_compat(Request(ipk_url, headers=self._headers), timeout=30).read()
+                            ipk_data = _urlopen_compat(Request(cand_url, headers=self._headers), timeout=30).read()
                             if ipk_data:
                                 with open(ipk_path, "wb") as fp:
                                     fp.write(ipk_data)
                                 if on_status:
                                     on_status("Installing v%s via opkg..." % latest)
-                                rc = subprocess.call(["opkg", "install", "--force-overwrite", "--force-reinstall", ipk_path])
+                                rc = subprocess.call(["opkg", "install", "--force-overwrite", "--force-reinstall", "--force-downgrade", ipk_path])
+                                if rc != 0:
+                                    rc = subprocess.call(["opkg", "install", "--force-overwrite", "--force-reinstall", ipk_path])
                                 if rc == 0:
                                     installed = True
+                                    break
                         except Exception as ipk_exc:
-                            self.logger.warning("IPK download failed (%s), trying raw OTA sync...", ipk_exc)
+                            self.logger.warning("IPK download failed (%s): %s", cand_url, ipk_exc)
 
                     if not installed:
                         synced = self._sync_raw_plugin_files(branch, on_status=on_status)
-                        if synced == 0 and not ipk_url:
-                            raise RuntimeError("No downloadable release .ipk or raw source files found for v%s" % latest)
+                        if synced == 0:
+                            info_msg = _(
+                                "No online update available yet.\nLocal EPG bouquets & feeds work normally."
+                            )
+                            if on_done:
+                                on_done(False, info_msg, "info")
+                            return
 
                     msg = _("Updated to v%s. Restart Enigma2 GUI.") % latest
                 else:
@@ -264,7 +295,15 @@ class EPGUpdaterManager(object):
                 if on_done:
                     on_done(True, msg, "info")
             except Exception as exc:
-                err_msg = "Update failed: %s" % exc
+                err_str = str(exc)
+                if "404" in err_str:
+                    info_msg = _(
+                        "No online update available yet.\nLocal EPG bouquets & feeds work normally."
+                    )
+                    if on_done:
+                        on_done(False, info_msg, "info")
+                    return
+                err_msg = "Update failed: %s" % err_str
                 self.logger.error(err_msg)
                 if on_done:
                     on_done(False, err_msg, "error")

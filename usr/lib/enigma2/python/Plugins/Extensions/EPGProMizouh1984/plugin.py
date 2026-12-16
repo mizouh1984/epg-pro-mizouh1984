@@ -79,7 +79,7 @@ config.plugins.epg_pro_mizouh1984.poster_dir = ConfigSelection(
 )
 config.plugins.epg_pro_mizouh1984.poster_max_mb = ConfigInteger(default=40, limits=(5, 250))
 config.plugins.epg_pro_mizouh1984.tmdb_api_key = ConfigText(default="", fixed_size=False)
-config.plugins.epg_pro_mizouh1984.github_repo = ConfigText(default="hamouzmizou/epg-pro-mizouh1984", fixed_size=False)
+config.plugins.epg_pro_mizouh1984.github_repo = ConfigText(default="mizouh1984/epg-pro-mizouh1984", fixed_size=False)
 config.plugins.epg_pro_mizouh1984.language = ConfigSelection(
     default=_SAVED_LANG,
     choices=[
@@ -368,7 +368,9 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         msg = _("Checking for plugin & bouquet updates...")
         self["update_status"].setText(msg)
         self._update_state = {"msg": msg, "done": False, "ok": False, "level": "info"}
-        repo_val = (config.plugins.epg_pro_mizouh1984.github_repo.value or "").strip() or "hamouzmizou/epg-pro-mizouh1984"
+        repo_val = (config.plugins.epg_pro_mizouh1984.github_repo.value or "").strip()
+        if not repo_val or repo_val.startswith("hamouzmizou/"):
+            repo_val = "mizouh1984/epg-pro-mizouh1984"
         updater = EPGUpdaterManager(
             repo=repo_val,
             branch="main",

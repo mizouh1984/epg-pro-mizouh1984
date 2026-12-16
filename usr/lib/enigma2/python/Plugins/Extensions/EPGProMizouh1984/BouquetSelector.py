@@ -319,11 +319,12 @@ class BouquetSelectorScreen(Screen):
 
     def _get_github_repo(self):
         cfg = self._get_cfg()
+        val = ""
         if cfg and hasattr(cfg, "github_repo") and cfg.github_repo is not None:
             val = (cfg.github_repo.value or "").strip()
-            if val:
-                return val
-        return "hamouzmizou/epg-pro-mizouh1984"
+        if not val or val.startswith("hamouzmizou/"):
+            return "mizouh1984/epg-pro-mizouh1984"
+        return val
 
     def refresh_ui_texts(self):
         self.setTitle(_("EPG PRO mizouh1984 — Bouquets"))

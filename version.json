@@ -2,8 +2,8 @@
   "version": "3.0.0",
   "epoch": 1,
   "released": "2026-12-16",
-  "ipk_url": "https://github.com/hamouzmizou/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_3.0.0_all.ipk",
-  "channels_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.channels.xml",
-  "sources_url": "https://raw.githubusercontent.com/hamouzmizou/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.sources.xml",
+  "ipk_url": "https://github.com/mizouh1984/epg-pro-mizouh1984/releases/latest/download/enigma2-plugin-extensions-epg-pro-mizouh1984_3.0.0_all.ipk",
+  "channels_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.channels.xml",
+  "sources_url": "https://raw.githubusercontent.com/mizouh1984/epg-pro-mizouh1984/main/etc/epg-pro-mizouh1984/custom.sources.xml",
   "changelog": "v3.0.0: Clean opkg upgrade transition (preinst/postinst/postrm + epoch packaging), beIN Entertainment across all satellites, expanded Nilesat 7.0W, Hotbird 13.0E, Eutelsat 16.0E, Astra 19.2E, Badr 26.0E, Astra 28.2E, Hispasat 30.0W, and Hellas Sat 39.0E bouquets with strict satellite isolation (zero overlap), automatic TMDB + elcinema.com poster fetcher with flash-safe toggle, unified SQLite cache shared with epg-translator-ai, and cleaned MENU UI."
 }
