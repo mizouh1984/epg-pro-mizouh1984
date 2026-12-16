@@ -11,6 +11,7 @@ import NavigationInstance
 from . import _
 from .EPGImport import EPGImportEngine, setup_logger
 from .EPGUpdater import EPGUpdaterManager
+from .PosterFetcher import fetch_poster_async
 from .SatelliteScanner import detect_sat_from_service_ref
 
 try:
@@ -56,10 +57,13 @@ class EPGSchedulerManager(object):
             sat = detect_sat_from_service_ref(sref)
             if not sat:
                 return
-            # Check if channel already has upcoming EPG events
+            # Check if channel already has upcoming EPG events + auto-fetch current poster
             epgcache = eEPGCache.getInstance()
             now_ts = int(time.time())
-            events = epgcache.lookupEvent(["IBD", (sref, 0, now_ts, 3600 * 6)])
+            events = epgcache.lookupEvent(["IBDT", (sref, 0, now_ts, 3600 * 6)])
+            if events and len(events) > 0 and len(events[0]) >= 4 and events[0][3]:
+                if getattr(getattr(cfg, "poster_enabled", None), "value", False):
+                    fetch_poster_async(events[0][3])
             if events and len(events) >= 2:
                 return
             # 10-minute cooldown per satellite to keep zapping instant
@@ -117,7 +121,7 @@ class EPGSchedulerManager(object):
             updater = EPGUpdaterManager(
                 repo=cfg.github_repo.value,
                 branch="main",
-                current_version="12.11",
+                current_version="3.0.0",
             )
             updater.check_and_install_async(
                 on_done=lambda ok, msg: self._start_daily_import()

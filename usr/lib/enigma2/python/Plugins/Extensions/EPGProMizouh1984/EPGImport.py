@@ -42,6 +42,7 @@ from Tools import Notifications
 from Screens.MessageBox import MessageBox
 from . import _
 from .SatelliteScanner import detect_installed_satellites, detect_sat_from_service_ref
+from .PosterFetcher import prefetch_posters_batch
 from .SmartMapper import (
     build_receiver_index,
     load_manual_mappings,
@@ -57,6 +58,9 @@ DELTA_CACHE_PATH = "/etc/epg-pro-mizouh1984/delta_cache.json"
 
 FALLBACK_MIRRORS = {
     "epg_ripper_BEIN1.xml.gz": "https://www.open-epg.com/files/qatar.xml.gz",
+    "qatar.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz",
+    "egypt.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_EG1.xml.gz",
+    "saudiarabia.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz",
     "epg_ripper_AE1.xml.gz": "https://www.open-epg.com/files/uae.xml.gz",
     "epg_ripper_SA2.xml.gz": "https://www.open-epg.com/files/saudiarabia.xml.gz",
     "epg_ripper_FR1.xml.gz": "https://www.open-epg.com/files/france.xml.gz",
@@ -68,6 +72,8 @@ FALLBACK_MIRRORS = {
     "epg_ripper_GR1.xml.gz": "https://www.open-epg.com/files/greece.xml.gz",
     "epg_ripper_ES1.xml.gz": "https://www.open-epg.com/files/spain.xml.gz",
     "epg_ripper_UK1.xml.gz": "https://www.open-epg.com/files/unitedkingdom.xml.gz",
+    "epg_ripper_PT1.xml.gz": "https://www.open-epg.com/files/portugal.xml.gz",
+    "epg_ripper_BG1.xml.gz": "https://www.open-epg.com/files/bulgaria.xml.gz",
     "epg_ripper_TR1.xml.gz": "https://www.open-epg.com/files/turkey.xml.gz",
     "epg_ripper_PL1.xml.gz": "https://www.open-epg.com/files/poland.xml.gz",
     "epg_ripper_HR1.xml.gz": "https://www.open-epg.com/files/croatia.xml.gz",
@@ -202,9 +208,11 @@ class EPGImportEngine(object):
             self.logger.info("Auto-Purge >24h: pruned %d expired EPG records.", len(stale_keys))
         return len(stale_keys)
 
-    def load_channel_map(self, active_sats=None, receiver_channels=None, receiver_index=None):
+    def load_channel_map(self, active_sats=None, receiver_channels=None, receiver_index=None, sref_sat_map=None):
         channel_map = {}
         channel_names = {}
+        if sref_sat_map is None:
+            sref_sat_map = {}
         manual_links = load_manual_mappings()
         if os.path.exists(CHANNELS_XML):
             for event, elem in iterparse(CHANNELS_XML, events=("end",)):
@@ -213,7 +221,9 @@ class EPGImportEngine(object):
                     cname = elem.attrib.get("name", "").strip()
                     sref = (elem.text or "").strip()
                     enabled = elem.attrib.get("enabled", "1") == "1"
-                    sat = elem.attrib.get("sat", "").strip() or detect_sat_from_service_ref(sref)
+                    sat = detect_sat_from_service_ref(sref) or elem.attrib.get("sat", "").strip()
+                    if sref and sat:
+                        sref_sat_map[sref] = sat
                     if xmltv_id and sref and enabled:
                         if active_sats is None or not sat or sat in active_sats:
                             refs = channel_map.setdefault(xmltv_id, [])
@@ -228,15 +238,23 @@ class EPGImportEngine(object):
                 for matched_sref, _score in fuzzy_resolve_all_service_refs(
                     xmltv_id, cname, receiver_channels, min_score=78, receiver_index=idx_data
                 ):
-                    refs = channel_map.setdefault(xmltv_id, [])
-                    if matched_sref not in refs:
-                        refs.append(matched_sref)
+                    msat = detect_sat_from_service_ref(matched_sref)
+                    if msat:
+                        sref_sat_map[matched_sref] = msat
+                    if active_sats is None or not msat or msat in active_sats:
+                        refs = channel_map.setdefault(xmltv_id, [])
+                        if matched_sref not in refs:
+                            refs.append(matched_sref)
         for src_name, pair in manual_links.items():
             xid, sref = pair
             if xid and sref:
-                refs = channel_map.setdefault(xid, [])
-                if sref not in refs:
-                    refs.append(sref)
+                msat = detect_sat_from_service_ref(sref)
+                if msat:
+                    sref_sat_map[sref] = msat
+                if active_sats is None or not msat or msat in active_sats:
+                    refs = channel_map.setdefault(xid, [])
+                    if sref not in refs:
+                        refs.append(sref)
         return channel_map
 
     def load_sources(self, active_sats=None):
@@ -270,7 +288,7 @@ class EPGImportEngine(object):
 
     def _open_url_bytes(self, url, etag_meta=None):
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/12.11)",
+            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/3.0.0)",
             "Accept": "*/*",
         }
         if etag_meta:
@@ -404,10 +422,14 @@ class EPGImportEngine(object):
             local_fuzzy_adds = {}
             local_delta_updates = {}
             local_matched = set()
+            local_poster_titles = []
             local_events = 0
             local_delta_skipped = 0
 
+            src_sats = set(s.strip() for s in (src.get("sat") or "").split(",") if s.strip())
+            enforce_src_sat = bool(src_sats and "ALL" not in src_sats)
             channel_map = ctx["channel_map"]
+            sref_sat_map = ctx["sref_sat_map"]
             receiver_index = ctx.get("receiver_index")
             receiver_channels = ctx["receiver_channels"]
             delta_events = ctx["delta_events"]
@@ -418,6 +440,7 @@ class EPGImportEngine(object):
             max_epoch = ctx["max_epoch"]
             batch_size = ctx["batch_size"]
             fuzzy_active = bool(ctx["fuzzy_enabled"] and receiver_index)
+            collect_posters = bool(ctx.get("poster_enabled"))
 
             for _event, elem in iterparse(stream, events=("end",)):
                 attrib = elem.attrib or {}
@@ -432,7 +455,15 @@ class EPGImportEngine(object):
                                 ch_id, dname, receiver_channels, min_score=78, receiver_index=receiver_index
                             )
                             if all_matches:
-                                local_fuzzy_adds[ch_id] = [m[0] for m in all_matches]
+                                filtered_refs = []
+                                for m_sref, _m_score in all_matches:
+                                    m_sat = sref_sat_map.get(m_sref) or detect_sat_from_service_ref(m_sref)
+                                    if m_sat:
+                                        sref_sat_map[m_sref] = m_sat
+                                    if (not enforce_src_sat) or (not m_sat) or (m_sat in src_sats):
+                                        filtered_refs.append(m_sref)
+                                if filtered_refs:
+                                    local_fuzzy_adds[ch_id] = filtered_refs
                     elem.clear()
                     continue
 
@@ -448,6 +479,13 @@ class EPGImportEngine(object):
 
                     ch_id = (attrib.get("channel") or "").strip()
                     sref_list = channel_map.get(ch_id)
+                    if sref_list and enforce_src_sat:
+                        isolated_refs = []
+                        for sref in sref_list:
+                            s_sat = sref_sat_map.get(sref) or detect_sat_from_service_ref(sref)
+                            if (not s_sat) or (s_sat in src_sats):
+                                isolated_refs.append(sref)
+                        sref_list = isolated_refs
                     if sref_list:
                         start_ts = parse_xmltv_timestamp(attrib.get("start"))
                         stop_ts = parse_xmltv_timestamp(attrib.get("stop"))
@@ -457,6 +495,8 @@ class EPGImportEngine(object):
                             desc_el = elem.find("desc")
                             title = (title_el.text or "").strip() if title_el is not None else ""
                             desc = (desc_el.text or "").strip() if desc_el is not None else ""
+                            if collect_posters and title and len(local_poster_titles) < 12 and start_ts >= min_epoch:
+                                local_poster_titles.append(title)
                             if strip_desc and len(desc) > max_desc_len:
                                 desc = desc[:max_desc_len - 3] + "..."
 
@@ -495,6 +535,8 @@ class EPGImportEngine(object):
             with self._lock:
                 if local_delta_updates:
                     delta_events.update(local_delta_updates)
+                if local_poster_titles and len(ctx["poster_titles"]) < 30:
+                    ctx["poster_titles"].extend(local_poster_titles[: 30 - len(ctx["poster_titles"])])
                 ctx["matched_channels"].update(local_matched)
                 ctx["total_events"] += local_events
                 ctx["delta_skipped"] += local_delta_skipped
@@ -542,12 +584,14 @@ class EPGImportEngine(object):
         if self.on_progress:
             self.on_progress(10, "Indexing receiver channels...")
 
+        sref_sat_map = {}
         receiver_channels = load_receiver_bouquet_channels() if fuzzy_enabled else []
         receiver_index = build_receiver_index(receiver_channels) if fuzzy_enabled else None
         channel_map = self.load_channel_map(
-            active_sats=None,
+            active_sats=active_sats,
             receiver_channels=receiver_channels,
             receiver_index=receiver_index,
+            sref_sat_map=sref_sat_map,
         )
         sources = self.load_sources(active_sats=active_sats)
         if not sources:
@@ -565,11 +609,15 @@ class EPGImportEngine(object):
             except Exception as exc:
                 self.logger.warning("flushEPG skipped: %s", exc)
 
+        poster_enabled = bool(getattr(getattr(cfg, "poster_enabled", None), "value", False))
         ctx = {
             "channel_map": channel_map,
+            "sref_sat_map": sref_sat_map,
             "receiver_channels": receiver_channels,
             "receiver_index": receiver_index,
             "fuzzy_enabled": fuzzy_enabled,
+            "poster_enabled": poster_enabled,
+            "poster_titles": [],
             "batch_size": batch_size,
             "strip_desc": strip_desc,
             "max_desc_len": max_desc_len,
@@ -625,6 +673,12 @@ class EPGImportEngine(object):
                 self.epgcache.save()
         except Exception as exc:
             self.logger.warning("eEPGCache.save() warning: %s", exc)
+
+        if ctx.get("poster_enabled") and ctx.get("poster_titles"):
+            try:
+                prefetch_posters_batch(ctx["poster_titles"], max_items=25)
+            except Exception:
+                pass
 
         duration_sec = round(time.time() - t_start, 2)
         speed = int((ctx["total_events"] + ctx["delta_skipped"]) / max(duration_sec, 0.1))

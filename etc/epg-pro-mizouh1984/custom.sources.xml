@@ -109,5 +109,25 @@
       <description>Local USB / HDD Custom XMLTV</description>
       <url>/media/hdd/epg/custom_local.xml</url>
     </source>
+    <source type="gz" sat="25.5E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>beIN Entertainment &amp; Movies MENA 25.5E (open-epg QA)</description>
+      <url>https://www.open-epg.com/files/qatar.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Nilesat 7.0W OSNtv / beIN Entertainment / Egyptian Drama (open-epg EG)</description>
+      <url>https://www.open-epg.com/files/egypt.xml.gz</url>
+    </source>
+    <source type="gz" sat="26.0E,7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Badr 26.0E / Nilesat 7.0W MBC+ &amp; Rotana Gulf (open-epg SA)</description>
+      <url>https://www.open-epg.com/files/saudiarabia.xml.gz</url>
+    </source>
+    <source type="gz" sat="30.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Hispasat 30.0W Portugal (Sport TV / DAZN PT / TVCine / NOS)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz</url>
+    </source>
+    <source type="gz" sat="39.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Hellas Sat 39.0E Bulgaria (Bulsatcom / MAX Sport / Diema / bTV)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_BG1.xml.gz</url>
+    </source>
   </sourcecat>
 </sources>

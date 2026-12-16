@@ -1,10 +1,14 @@
 #!/bin/sh
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizou1984
-rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/__pycache__
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizou1984 2>/dev/null || true
+rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/__pycache__ 2>/dev/null || true
 rm -f /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.pyc /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.pyo 2>/dev/null || true
 mkdir -p /etc/epg-pro-mizouh1984
+mkdir -p /etc/enigma2
+mkdir -p /usr/share/enigma2/poster
 mkdir -p /var/log
-chmod 755 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.py
+ln -sf /etc/enigma2/epg_shared_cache.db /etc/epg-pro-mizouh1984/epg_shared_cache.db 2>/dev/null || true
+chmod 755 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.py 2>/dev/null || true
 chmod 644 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/plugin.png 2>/dev/null || true
-echo "EPG PRO mizouh1984 v12.11 installed. Restart Enigma2 GUI to activate."
+chmod 644 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/skin.xml 2>/dev/null || true
+echo "EPG PRO mizouh1984 v3.0.0 installed. Restart Enigma2 GUI to activate."
 exit 0

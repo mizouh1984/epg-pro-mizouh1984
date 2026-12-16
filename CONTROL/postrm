@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+  rm -rf /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/__pycache__ 2>/dev/null || true
+  rm -f /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.pyc /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.pyo 2>/dev/null || true
+fi
+exit 0

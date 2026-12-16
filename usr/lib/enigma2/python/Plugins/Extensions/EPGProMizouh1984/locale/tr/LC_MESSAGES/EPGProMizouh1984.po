@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: EPG PRO mizouh1984 12.11\n"
+"Project-Id-Version: EPG PRO mizouh1984 3.0.0\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -105,8 +105,17 @@ msgstr "Önce eski EPG temizle"
 msgid "Truncate Long Descriptions"
 msgstr "Uzun açıklamaları kısalt"
 
-msgid "GitHub Update Repository"
-msgstr "GitHub Güncelleme Deposu"
+msgid "Auto-Fetch Posters (TMDB & elcinema)"
+msgstr "Otomatik Poster İndir (TMDB & elcinema)"
+
+msgid "Poster Folder (Enigma2 Skin Path)"
+msgstr "Poster Klasörü (Enigma2 Skin Yolu)"
+
+msgid "Max Poster Cache Size (MB)"
+msgstr "Maks. Poster Önbellek Boyutu (MB)"
+
+msgid "TMDB API Key (Optional)"
+msgstr "TMDB API Anahtarı (İsteğe bağlı)"
 
 msgid "Plugin Language"
 msgstr "Eklenti Dili"
@@ -156,8 +165,8 @@ msgstr "Aktarım zaten devam ediyor..."
 msgid "Completed: %d events in %.1fs (%d errors)"
 msgstr "Tamamlandı: %d program %.1fs (%d hata)"
 
-msgid "Checking GitHub for plugin & bouquet updates..."
-msgstr "GitHub güncellemeleri kontrol ediliyor..."
+msgid "Checking for plugin & bouquet updates..."
+msgstr "Eklenti ve buket güncellemeleri kontrol ediliyor..."
 
 msgid "Update downloaded successfully!\n%s"
 msgstr "Güncelleme indirildi!\n%s"
@@ -183,11 +192,8 @@ msgstr "İptal"
 msgid "No bouquets found in %s"
 msgstr "%s içinde buket bulunamadı"
 
-msgid "GitHub OTA: %s"
-msgstr "GitHub OTA: %s"
-
-msgid "GitHub Repo: %s"
-msgstr "GitHub Deposu: %s"
+msgid "OTA Updates: Ready"
+msgstr "OTA Güncellemeleri: Hazır"
 
 msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
 msgstr "Buket seçimi, uydu eşitleme ve OTA güncellemeli Full-HD XMLTV EPG eklentisi"
@@ -213,8 +219,8 @@ msgstr "Başlangıçta Çevrimiçi Güncelleme Denetle"
 msgid "Online update check: Disabled in Menu"
 msgstr "Çevrimiçi güncelleme denetimi: Kapalı"
 
-msgid "No online update published on GitHub (%s) yet.\nLocal EPG bouquets & feeds work normally."
-msgstr "GitHub (%s) üzerinde henüz yayınlanmış güncelleme yok.\nYerel EPG kaynakları normal şekilde çalışıyor."
+msgid "No online update available yet.\nLocal EPG bouquets & feeds work normally."
+msgstr "Henüz çevrimiçi güncelleme yok.\nYerel EPG kaynakları normal şekilde çalışıyor."
 
 msgid "Updated to v%s. Restart Enigma2 GUI."
 msgstr "v%s sürümüne güncellendi. Enigma2 arayüzünü yeniden başlatın."

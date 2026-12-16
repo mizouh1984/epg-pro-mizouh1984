@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: EPG PRO mizouh1984 12.11\n"
+"Project-Id-Version: EPG PRO mizouh1984 3.0.0\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -105,8 +105,17 @@ msgstr "Limpiar caché antigua antes"
 msgid "Truncate Long Descriptions"
 msgstr "Acortar descripciones largas"
 
-msgid "GitHub Update Repository"
-msgstr "Repositorio GitHub"
+msgid "Auto-Fetch Posters (TMDB & elcinema)"
+msgstr "Descargar pósters auto (TMDB y elcinema)"
+
+msgid "Poster Folder (Enigma2 Skin Path)"
+msgstr "Carpeta de pósters (Ruta Skin Enigma2)"
+
+msgid "Max Poster Cache Size (MB)"
+msgstr "Tamaño máx. caché pósters (MB)"
+
+msgid "TMDB API Key (Optional)"
+msgstr "Clave API TMDB (Opcional)"
 
 msgid "Plugin Language"
 msgstr "Idioma del plugin"
@@ -156,8 +165,8 @@ msgstr "Importación ya en curso..."
 msgid "Completed: %d events in %.1fs (%d errors)"
 msgstr "Completado: %d eventos en %.1fs (%d errores)"
 
-msgid "Checking GitHub for plugin & bouquet updates..."
-msgstr "Buscando actualizaciones en GitHub..."
+msgid "Checking for plugin & bouquet updates..."
+msgstr "Buscando actualizaciones del plugin y bouquets..."
 
 msgid "Update downloaded successfully!\n%s"
 msgstr "¡Actualización descargada!\n%s"
@@ -183,11 +192,8 @@ msgstr "Cancelar"
 msgid "No bouquets found in %s"
 msgstr "No se encontraron bouquets en %s"
 
-msgid "GitHub OTA: %s"
-msgstr "OTA GitHub: %s"
-
-msgid "GitHub Repo: %s"
-msgstr "Repo GitHub: %s"
+msgid "OTA Updates: Ready"
+msgstr "Actualizaciones OTA: Listo"
 
 msgid "Full-HD XMLTV EPG importer with bouquet checklist, satellite sync, and OTA updates"
 msgstr "Importador EPG XMLTV Full-HD con lista de bouquets, satélites y OTA"
@@ -213,8 +219,8 @@ msgstr "Buscar actualizaciones al iniciar"
 msgid "Online update check: Disabled in Menu"
 msgstr "Comprobación online: desactivada"
 
-msgid "No online update published on GitHub (%s) yet.\nLocal EPG bouquets & feeds work normally."
-msgstr "Aún no hay actualización publicada en GitHub (%s).\nLas fuentes EPG locales funcionan con normalidad."
+msgid "No online update available yet.\nLocal EPG bouquets & feeds work normally."
+msgstr "Aún no hay actualización disponible.\nLas fuentes EPG locales funcionan con normalidad."
 
 msgid "Updated to v%s. Restart Enigma2 GUI."
 msgstr "Actualizado a v%s. Reinicia Enigma2."

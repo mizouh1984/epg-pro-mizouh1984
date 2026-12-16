@@ -15,6 +15,8 @@ from . import _
 from .EPGImport import setup_logger, _urlopen_compat
 
 PLUGIN_DIR = "/usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984"
+LEGACY_PLUGIN_DIR = "/usr/lib/enigma2/python/Plugins/Extensions/EPGProMizou1984"
+PLUGIN_EPOCH = 1
 OTA_PLUGIN_FILES = (
     "BouquetSelector.py",
     "plugin.py",
@@ -22,6 +24,8 @@ OTA_PLUGIN_FILES = (
     "EPGImport.py",
     "EPGScheduler.py",
     "EPGUpdater.py",
+    "PosterFetcher.py",
+    "SharedCache.py",
     "SmartMapper.py",
     "SatelliteScanner.py",
     "__init__.py",
@@ -29,17 +33,27 @@ OTA_PLUGIN_FILES = (
 )
 
 
-def _parse_ver(v):
+def _parse_ver(v, default_epoch=None):
     try:
-        return tuple(int(x) for x in str(v or "0").strip().lstrip("vV").split(".") if x.isdigit())
+        raw = str(v or "0").strip().lstrip("vV")
+        epoch = default_epoch
+        if ":" in raw:
+            ep_str, raw = raw.split(":", 1)
+            if ep_str.isdigit():
+                epoch = int(ep_str)
+        parts = tuple(int(x) for x in raw.split(".") if x.isdigit()) or (0,)
+        if epoch is None:
+            # Legacy 12.x releases had implicit epoch 0; 3.x+ uses PLUGIN_EPOCH
+            epoch = 0 if parts[0] >= 10 or parts[0] < 3 else PLUGIN_EPOCH
+        return (int(epoch), parts)
     except Exception:
-        return (0,)
+        return (0, (0,))
 
 
-def is_newer_version(latest, current):
-    lt = _parse_ver(latest)
-    ct = _parse_ver(current)
-    if lt and ct:
+def is_newer_version(latest, current, latest_epoch=None, current_epoch=PLUGIN_EPOCH):
+    lt = _parse_ver(latest, default_epoch=latest_epoch)
+    ct = _parse_ver(current, default_epoch=current_epoch)
+    if lt != ct:
         return lt > ct
     return bool(latest and str(latest).strip() != str(current).strip())
 
@@ -47,7 +61,7 @@ def is_newer_version(latest, current):
 class EPGUpdaterManager(object):
     """Downloads latest .ipk or raw GitHub OTA updates & bouquets cleanly with 404 resilience."""
 
-    def __init__(self, repo="hamouzmizou/epg-pro-mizouh1984", branch="main", current_version="12.11"):
+    def __init__(self, repo="hamouzmizou/epg-pro-mizouh1984", branch="main", current_version="3.0.0"):
         self.repo = (repo or "hamouzmizou/epg-pro-mizouh1984").strip("/")
         self.branch = (branch or "main").strip()
         self.current_version = current_version
@@ -116,6 +130,12 @@ class EPGUpdaterManager(object):
 
     def _sync_raw_plugin_files(self, branch, on_status=None):
         """Fallback OTA sync when GitHub repo has raw source files without a built Release .ipk."""
+        if os.path.exists(LEGACY_PLUGIN_DIR):
+            try:
+                import shutil
+                shutil.rmtree(LEGACY_PLUGIN_DIR, ignore_errors=True)
+            except Exception:
+                pass
         if not os.path.exists(PLUGIN_DIR):
             return 0
         updated_files = 0
@@ -153,8 +173,9 @@ class EPGUpdaterManager(object):
                         on_result(False, self.current_version, "", str(exc or "Not found"))
                     return
                 latest = meta.get("version", self.current_version)
+                latest_epoch = meta.get("epoch", None)
                 changelog = meta.get("changelog", "")
-                has_upd = is_newer_version(latest, self.current_version)
+                has_upd = is_newer_version(latest, self.current_version, latest_epoch=latest_epoch)
                 if on_result:
                     on_result(has_upd, latest, changelog, "")
             except Exception as exc:
@@ -173,9 +194,9 @@ class EPGUpdaterManager(object):
                 if not meta:
                     if all_404:
                         info_msg = _(
-                            "No online update published on GitHub (%s) yet.\nLocal EPG bouquets & feeds work normally."
-                        ) % self.repo
-                        self.logger.info("OTA check: GitHub repo '%s' returned 404 (not published yet).", self.repo)
+                            "No online update available yet.\nLocal EPG bouquets & feeds work normally."
+                        )
+                        self.logger.info("OTA check: remote manifest returned 404 (not published yet).")
                         if on_done:
                             on_done(False, info_msg, "info")
                         return
@@ -210,7 +231,8 @@ class EPGUpdaterManager(object):
                     except Exception as s_exc:
                         self.logger.warning("sources_url skipped (%s): %s", sources_url, s_exc)
 
-                if is_newer_version(latest, self.current_version):
+                latest_epoch = meta.get("epoch", None)
+                if is_newer_version(latest, self.current_version, latest_epoch=latest_epoch):
                     installed = False
                     if ipk_url:
                         try:

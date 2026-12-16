@@ -31,7 +31,7 @@ from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "12.11"
+PLUGIN_VERSION = "3.0.0"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
@@ -260,7 +260,7 @@ class BouquetSelectorScreen(Screen):
             detected_sats = sorted(list(detect_installed_satellites() or []))
         except Exception:
             detected_sats = []
-        self.sats_text = ", ".join(detected_sats) if detected_sats else "0.8W, 7.0W, 25.5E, 26.0E, 13.0E, 16.0E, 19.2E, 28.2E, 42.0E"
+        self.sats_text = ", ".join(detected_sats) if detected_sats else "0.8W, 7.0W, 25.5E, 26.0E, 13.0E, 16.0E, 19.2E, 28.2E, 42.0E, 23.5E, 30.0W, 39.0E"
 
         self["key_red"] = StaticText("")
         self["key_green"] = StaticText("")
@@ -275,7 +275,7 @@ class BouquetSelectorScreen(Screen):
         self["bouquet_summary"] = Label("")
         self["schedule_info_label"] = Label("")
         self["hint_menu_label"] = Label("")
-        self["update_status"] = Label(_("GitHub OTA: %s") % self._get_github_repo())
+        self["update_status"] = Label(_("OTA Updates: Ready"))
         self["status_label"] = Label("")
         self["progress"] = ProgressBar()
 
@@ -651,9 +651,9 @@ class BouquetSelectorScreen(Screen):
         self.refresh_ui_texts()
 
     def download_update(self):
-        self["update_status"].setText(_("Checking GitHub for plugin & bouquet updates..."))
+        self["update_status"].setText(_("Checking for plugin & bouquet updates..."))
         self._update_state = {
-            "msg": _("Checking GitHub for plugin & bouquet updates..."),
+            "msg": _("Checking for plugin & bouquet updates..."),
             "done": False,
             "ok": False,
             "level": "info",
