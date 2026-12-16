@@ -621,12 +621,20 @@ class BouquetSelectorScreen(Screen):
                     if "list" in self and hasattr(self["list"], "set_rows"):
                         self["list"].set_rows(self.entries)
                     self.update_summary()
-                    self.session.open(
-                        MessageBox,
-                        _("Update downloaded successfully!\n%s") % msg,
-                        MessageBox.TYPE_INFO,
-                        timeout=8,
-                    )
+                    if self._is_plugin_restart_needed(msg):
+                        self.session.openWithCallback(
+                            self._on_restart_gui_confirm,
+                            MessageBox,
+                            _("Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?") % msg,
+                            MessageBox.TYPE_YESNO,
+                        )
+                    else:
+                        self.session.open(
+                            MessageBox,
+                            _("Update downloaded successfully!\n%s") % msg,
+                            MessageBox.TYPE_INFO,
+                            timeout=8,
+                        )
                 elif level == "info":
                     self.session.open(MessageBox, msg, MessageBox.TYPE_INFO, timeout=8)
                 else:
@@ -673,6 +681,27 @@ class BouquetSelectorScreen(Screen):
     def _bg_upd_status(self, msg):
         if self._update_state is not None:
             self._update_state["msg"] = str(msg)
+
+    def _is_plugin_restart_needed(self, msg):
+        try:
+            bpath = os.path.join(os.path.dirname(__file__), "BouquetSelector.py")
+            if os.path.exists(bpath):
+                with open(bpath, "rb") as fp:
+                    txt = fp.read(2048).decode("utf-8", "ignore")
+                if ('PLUGIN_VERSION = "%s"' % PLUGIN_VERSION) not in txt and "PLUGIN_VERSION =" in txt:
+                    return True
+        except Exception:
+            pass
+        low = str(msg or "").lower()
+        return ("updated to" in low) or ("restart enigma2" in low) or ("تم التحديث" in str(msg or ""))
+
+    def _on_restart_gui_confirm(self, confirmed):
+        if confirmed:
+            try:
+                from Screens.Standby import TryQuitMainloop
+                self.session.open(TryQuitMainloop, 3)
+            except Exception:
+                pass
 
     def _bg_upd_done(self, ok, msg, level="error"):
         if self._update_state is not None:

@@ -236,3 +236,6 @@ msgstr "Background import started..."
 
 msgid "EPG PRO mizouh1984 Complete\nEvents: %d | Channels: %d\nDuration: %.1fs | Errors: %d"
 msgstr "EPG PRO mizouh1984 Complete\nEvents: %d | Channels: %d\nDuration: %.1fs | Errors: %d"
+
+msgid "Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?"
+msgstr "Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?"

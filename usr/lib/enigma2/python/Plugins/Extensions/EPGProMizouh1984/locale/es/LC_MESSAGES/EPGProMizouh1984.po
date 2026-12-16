@@ -236,3 +236,6 @@ msgstr "Importación en segundo plano iniciada..."
 
 msgid "EPG PRO mizouh1984 Complete\nEvents: %d | Channels: %d\nDuration: %.1fs | Errors: %d"
 msgstr "EPG PRO mizouh1984 Completado\nEventos: %d | Canales: %d\nDuración: %.1fs | Errores: %d"
+
+msgid "Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?"
+msgstr "¡Actualización instalada!\n%s\n\n¿Reiniciar Enigma2 ahora para activar?"

@@ -236,3 +236,6 @@ msgstr "بدأ التحميل في الخلفية..."
 
 msgid "EPG PRO mizouh1984 Complete\nEvents: %d | Channels: %d\nDuration: %.1fs | Errors: %d"
 msgstr "EPG PRO mizouh1984 اكتمل\nالبرامج: %d | القنوات: %d\nالمدة: %.1f ث | الأخطاء: %d"
+
+msgid "Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?"
+msgstr "تم تثبيت التحديث بنجاح!\n%s\n\nهل تريد إعادة تشغيل واجهة Enigma2 الآن لتفعيله؟"

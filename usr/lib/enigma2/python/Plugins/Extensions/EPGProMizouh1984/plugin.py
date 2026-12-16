@@ -430,12 +430,21 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
                 level = ust.get("level", "error")
                 self._update_state = None
                 if ok:
-                    self.session.open(
-                        MessageBox,
-                        _("Update downloaded successfully!\n%s") % msg,
-                        MessageBox.TYPE_INFO,
-                        timeout=8,
-                    )
+                    low = str(msg or "").lower()
+                    if ("updated to" in low) or ("restart enigma2" in low) or ("تم التحديث" in str(msg or "")):
+                        self.session.openWithCallback(
+                            self._on_restart_gui_confirm,
+                            MessageBox,
+                            _("Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?") % msg,
+                            MessageBox.TYPE_YESNO,
+                        )
+                    else:
+                        self.session.open(
+                            MessageBox,
+                            _("Update downloaded successfully!\n%s") % msg,
+                            MessageBox.TYPE_INFO,
+                            timeout=8,
+                        )
                 elif level == "info":
                     self.session.open(MessageBox, msg, MessageBox.TYPE_INFO, timeout=8)
                 else:
@@ -446,6 +455,14 @@ class EPGProMizouh1984SettingsScreen(ConfigListScreen, Screen):
         if not still_active:
             try:
                 self._ui_timer.stop()
+            except Exception:
+                pass
+
+    def _on_restart_gui_confirm(self, confirmed):
+        if confirmed:
+            try:
+                from Screens.Standby import TryQuitMainloop
+                self.session.open(TryQuitMainloop, 3)
             except Exception:
                 pass
 

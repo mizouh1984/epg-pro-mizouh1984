@@ -124,7 +124,7 @@ class EPGSchedulerManager(object):
                 current_version="3.0.0",
             )
             updater.check_and_install_async(
-                on_done=lambda ok, msg: self._start_daily_import()
+                on_done=lambda ok, msg, *_args: self._start_daily_import()
             )
         else:
             self._start_daily_import()

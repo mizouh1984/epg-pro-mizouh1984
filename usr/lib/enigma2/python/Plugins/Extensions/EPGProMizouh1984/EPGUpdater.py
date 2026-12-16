@@ -165,6 +165,22 @@ class EPGUpdaterManager(object):
                     updated_files += 1
             except Exception:
                 pass
+        for lc in ("ar", "en", "fr", "de", "es", "tr"):
+            rel_po = "locale/%s/LC_MESSAGES/EPGProMizouh1984.po" % lc
+            po_url = "https://raw.githubusercontent.com/%s/%s/usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/%s" % (
+                self.repo, branch, rel_po
+            )
+            try:
+                data = _urlopen_compat(Request(po_url, headers=self._headers), timeout=10).read()
+                if data and b"msgstr" in data:
+                    target = os.path.join(PLUGIN_DIR, rel_po)
+                    tdir = os.path.dirname(target)
+                    if not os.path.exists(tdir):
+                        os.makedirs(tdir)
+                    with open(target, "wb") as fp:
+                        fp.write(data)
+            except Exception:
+                pass
         return updated_files
 
     def check_version_async(self, on_result=None):
@@ -272,6 +288,12 @@ class EPGUpdaterManager(object):
                                 if rc != 0:
                                     rc = subprocess.call(["opkg", "install", "--force-overwrite", "--force-reinstall", ipk_path])
                                 if rc == 0:
+                                    if os.path.exists(LEGACY_PLUGIN_DIR):
+                                        try:
+                                            import shutil
+                                            shutil.rmtree(LEGACY_PLUGIN_DIR, ignore_errors=True)
+                                        except Exception:
+                                            pass
                                     installed = True
                                     break
                         except Exception as ipk_exc:

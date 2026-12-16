@@ -236,3 +236,6 @@ msgstr "Arka plan aktarımı başlatıldı..."
 
 msgid "EPG PRO mizouh1984 Complete\nEvents: %d | Channels: %d\nDuration: %.1fs | Errors: %d"
 msgstr "EPG PRO mizouh1984 Tamamlandı\nProgram: %d | Kanal: %d\nSüre: %.1fs | Hata: %d"
+
+msgid "Update installed successfully!\n%s\n\nRestart Enigma2 GUI now to activate?"
+msgstr "Güncelleme yüklendi!\n%s\n\nEtkinleştirmek için Enigma2 arayüzü yeniden başlatılsın mı?"
