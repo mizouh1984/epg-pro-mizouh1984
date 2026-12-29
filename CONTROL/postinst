@@ -10,5 +10,5 @@ ln -sf /etc/enigma2/epg_shared_cache.db /etc/epg-pro-mizouh1984/epg_shared_cache
 chmod 755 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/*.py 2>/dev/null || true
 chmod 644 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/plugin.png 2>/dev/null || true
 chmod 644 /usr/lib/enigma2/python/Plugins/Extensions/EPGProMizouh1984/skin.xml 2>/dev/null || true
-echo "EPG PRO mizouh1984 v3.0.0 installed. Restart Enigma2 GUI to activate."
+echo "EPG PRO mizouh1984 v3.0.1 installed. Restart Enigma2 GUI to activate."
 exit 0

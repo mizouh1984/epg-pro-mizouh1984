@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <sources>
   <sourcecat sourcecatname="EPG PRO mizouh1984 — Satellite-Aware XMLTV Feeds">
-    <source type="gz" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+    <source type="gz" sat="25.5E,7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
       <description>beIN Sports MENA &amp; Alkass 1–8 (epgshare01)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz</url>
+    </source>
+    <source type="gz" sat="25.5E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>beIN Entertainment &amp; Movies MENA 25.5E (open-epg QA)</description>
+      <url>https://www.open-epg.com/files/qatar.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Nilesat 7.0W OSNtv / beIN Entertainment / Egyptian Drama (open-epg EG)</description>
+      <url>https://www.open-epg.com/files/egypt.xml.gz</url>
+    </source>
+    <source type="gz" sat="26.0E,7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Badr 26.0E / Nilesat 7.0W MBC+ &amp; Rotana Gulf (open-epg SA)</description>
+      <url>https://www.open-epg.com/files/saudiarabia.xml.gz</url>
     </source>
     <source type="gz" sat="7.0W,26.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
       <description>MENA Full 7.0W/26E (MBC / OSN / AD Sports / Rotana / Al Jazeera)</description>
@@ -105,22 +117,6 @@
       <description>Thor 0.8W Czechia &amp; Slovakia (Freesat / ČT1-2-Sport / Nova Sport / HBO CZ)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz</url>
     </source>
-    <source type="xml" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="0">
-      <description>Local USB / HDD Custom XMLTV</description>
-      <url>/media/hdd/epg/custom_local.xml</url>
-    </source>
-    <source type="gz" sat="25.5E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>beIN Entertainment &amp; Movies MENA 25.5E (open-epg QA)</description>
-      <url>https://www.open-epg.com/files/qatar.xml.gz</url>
-    </source>
-    <source type="gz" sat="7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>Nilesat 7.0W OSNtv / beIN Entertainment / Egyptian Drama (open-epg EG)</description>
-      <url>https://www.open-epg.com/files/egypt.xml.gz</url>
-    </source>
-    <source type="gz" sat="26.0E,7.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
-      <description>Badr 26.0E / Nilesat 7.0W MBC+ &amp; Rotana Gulf (open-epg SA)</description>
-      <url>https://www.open-epg.com/files/saudiarabia.xml.gz</url>
-    </source>
     <source type="gz" sat="30.0W" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
       <description>Hispasat 30.0W Portugal (Sport TV / DAZN PT / TVCine / NOS)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz</url>
@@ -128,6 +124,46 @@
     <source type="gz" sat="39.0E" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
       <description>Hellas Sat 39.0E Bulgaria (Bulsatcom / MAX Sport / Diema / bTV)</description>
       <url>https://epgshare01.online/epgshare01/epg_ripper_BG1.xml.gz</url>
+    </source>
+    <source type="xml" sat="ALL" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="0">
+      <description>Local USB / HDD Custom XMLTV</description>
+      <url>/media/hdd/epg/custom_local.xml</url>
+    </source>
+    <source type="gz" sat="7.0W,IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Nilesat 7.0W Egypt Primary (epgshare01 EG1 — ON / DMC / CBC / Rotana)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_EG1.xml.gz</url>
+    </source>
+    <source type="gz" sat="26.0E,7.0W,IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Badr 26.0E / Nilesat 7.0W Saudi Primary (epgshare01 SA1 — SSC / MBC)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_SA1.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,26.0E,IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>MENA UAE &amp; Gulf Backup (open-epg AE — AD Sports / Dubai / Sharjah)</description>
+      <url>https://www.open-epg.com/files/uae.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,26.0E,13.0E,IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Al Jazeera Network HD (epgshare01 — Arabic / Doc / Mubasher / EN)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_ALJAZEERA1.xml.gz</url>
+    </source>
+    <source type="gz" sat="7.0W,IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>Maghreb &amp; Morocco 7.0W (open-epg MA — Al Aoula / 2M / Arryadia)</description>
+      <url>https://www.open-epg.com/files/morocco.xml.gz</url>
+    </source>
+    <source type="gz" sat="IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>IPTV USA Sports &amp; Entertainment (epgshare01 US1 — ESPN / TNT / FOX)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_US1.xml.gz</url>
+    </source>
+    <source type="gz" sat="IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>IPTV Canada Sports &amp; TV (epgshare01 CA1 — TSN / Sportsnet / CBC)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_CA1.xml.gz</url>
+    </source>
+    <source type="gz" sat="IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="1">
+      <description>IPTV Africa SuperSport / DStv (epgshare01 ZA1 — SuperSport HD)</description>
+      <url>https://epgshare01.online/epgshare01/epg_ripper_ZA1.xml.gz</url>
+    </source>
+    <source type="xml" sat="IPTV" nocheck="0" channels="/etc/epg-pro-mizouh1984/custom.channels.xml" enabled="0">
+      <description>Custom IPTV Provider XMLTV (Editable Template)</description>
+      <url>https://your-iptv-provider.example/xmltv.php</url>
     </source>
   </sourcecat>
 </sources>

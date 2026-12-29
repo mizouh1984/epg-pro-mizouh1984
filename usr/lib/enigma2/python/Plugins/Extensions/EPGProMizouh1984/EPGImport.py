@@ -6,6 +6,7 @@ import sys
 import ssl
 import gzip
 import zipfile
+import re
 import zlib
 import time
 import calendar
@@ -44,10 +45,16 @@ from Components.config import config
 from Tools import Notifications
 from Screens.MessageBox import MessageBox
 from . import _
-from .SatelliteScanner import detect_installed_satellites, detect_sat_from_service_ref
+from .SatelliteScanner import (
+    detect_installed_satellites,
+    detect_sat_from_service_ref,
+    expand_satellite_aliases,
+    is_iptv_service_ref,
+)
 from .PosterFetcher import prefetch_posters_batch
 from .SmartMapper import (
     build_receiver_index,
+    clean_iptv_service_ref,
     load_manual_mappings,
     load_receiver_bouquet_channels,
     fuzzy_resolve_all_service_refs,
@@ -62,10 +69,15 @@ DELTA_CACHE_PATH = "/etc/epg-pro-mizouh1984/delta_cache.json"
 FALLBACK_MIRRORS = {
     "epg_ripper_BEIN1.xml.gz": "https://www.open-epg.com/files/qatar.xml.gz",
     "qatar.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz",
+    "epg_ripper_EG1.xml.gz": "https://www.open-epg.com/files/egypt.xml.gz",
     "egypt.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_EG1.xml.gz",
-    "saudiarabia.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz",
+    "epg_ripper_SA1.xml.gz": "https://www.open-epg.com/files/saudiarabia.xml.gz",
+    "epg_ripper_SA2.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_SA1.xml.gz",
+    "saudiarabia.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_SA1.xml.gz",
     "epg_ripper_AE1.xml.gz": "https://www.open-epg.com/files/uae.xml.gz",
-    "epg_ripper_SA2.xml.gz": "https://www.open-epg.com/files/saudiarabia.xml.gz",
+    "uae.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz",
+    "epg_ripper_ALJAZEERA1.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz",
+    "morocco.xml.gz": "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz",
     "epg_ripper_FR1.xml.gz": "https://www.open-epg.com/files/france.xml.gz",
     "epg_ripper_DE1.xml.gz": "https://www.open-epg.com/files/germany.xml.gz",
     "epg_ripper_AT1.xml.gz": "https://www.open-epg.com/files/austria.xml.gz",
@@ -91,7 +103,64 @@ FALLBACK_MIRRORS = {
     "epg_ripper_FI1.xml.gz": "https://www.open-epg.com/files/finland.xml.gz",
     "epg_ripper_HU1.xml.gz": "https://www.open-epg.com/files/hungary.xml.gz",
     "epg_ripper_CZ1.xml.gz": "https://www.open-epg.com/files/czech.xml.gz",
+    "epg_ripper_US1.xml.gz": "https://www.open-epg.com/files/unitedstates.xml.gz",
+    "epg_ripper_CA1.xml.gz": "https://www.open-epg.com/files/canada.xml.gz",
+    "epg_ripper_ZA1.xml.gz": "https://www.open-epg.com/files/southafrica.xml.gz",
 }
+
+_XML_CTRL_RE = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_AR_PREFIX_ID_RE = re.compile(r"^(?:en|ar|fr|de|es|tr|ara|eng)[:.\-]+", re.IGNORECASE)
+
+
+def _strip_id_prefix(xmltv_id):
+    return _AR_PREFIX_ID_RE.sub("", (xmltv_id or "").strip()).strip()
+
+
+class _SanitizingStream(object):
+    """Streaming wrapper that strips UTF-8 BOM and illegal XML 1.0 control chars without buffering the whole file."""
+
+    def __init__(self, inner):
+        self._inner = inner
+        self._first = True
+
+    def read(self, size=-1):
+        chunk = self._inner.read(size)
+        if not chunk:
+            return chunk
+        if self._first:
+            self._first = False
+            if chunk.startswith(b"\xef\xbb\xbf"):
+                chunk = chunk[3:]
+        if _XML_CTRL_RE.search(chunk):
+            chunk = _XML_CTRL_RE.sub(b"", chunk)
+        return chunk
+
+    def close(self):
+        if hasattr(self._inner, "close"):
+            self._inner.close()
+
+
+def _sanitize_xml_stream(raw_stream):
+    return _SanitizingStream(raw_stream)
+
+
+def _pick_localized_text(elem, tag_name, prefer_ar=False):
+    nodes = elem.findall(tag_name)
+    if not nodes:
+        return ""
+    first_nonempty = ""
+    for node in nodes:
+        txt = (node.text or "").strip()
+        if not txt:
+            continue
+        if not first_nonempty:
+            first_nonempty = txt
+        lang = (node.attrib.get("lang") or "").strip().lower()
+        if prefer_ar and lang.startswith("ar"):
+            return txt
+        if not prefer_ar and (not lang or lang.startswith("en") or lang.startswith("ar")):
+            return txt
+    return first_nonempty
 
 
 def _native_s(val):
@@ -140,18 +209,20 @@ def parse_xmltv_timestamp(ts_str):
         parts = str(ts_str).strip().split()
         if not parts:
             return None
-        digits = parts[0][:14]
+        digits = parts[0].rstrip("Zz")[:14]
         if len(digits) < 12 or not digits.isdigit():
             return None
         if len(digits) == 12:
             digits += "00"
         dt = datetime.strptime(digits, "%Y%m%d%H%M%S")
         offset_sec = 0
-        if len(parts) > 1 and len(parts[1]) == 5 and parts[1][0] in ("+", "-"):
-            sign = 1 if parts[1][0] == "+" else -1
-            oh = int(parts[1][1:3])
-            om = int(parts[1][3:5])
-            offset_sec = sign * (oh * 3600 + om * 60)
+        if len(parts) > 1:
+            tz = parts[1].strip().replace(":", "")
+            if len(tz) == 5 and tz[0] in ("+", "-") and tz[1:].isdigit():
+                sign = 1 if tz[0] == "+" else -1
+                oh = int(tz[1:3])
+                om = int(tz[3:5])
+                offset_sec = sign * (oh * 3600 + om * 60)
         return int(calendar.timegm(dt.timetuple())) - offset_sec
     except Exception:
         return None
@@ -214,27 +285,42 @@ class EPGImportEngine(object):
             self.logger.info("Auto-Purge >24h: pruned %d expired EPG records.", len(stale_keys))
         return len(stale_keys)
 
+    def _register_channel_ref(self, channel_map, xmltv_id, sref):
+        if not xmltv_id or not sref:
+            return
+        for key in (xmltv_id, xmltv_id.lower(), _strip_id_prefix(xmltv_id), _strip_id_prefix(xmltv_id).lower()):
+            if key:
+                refs = channel_map.setdefault(key, [])
+                if sref not in refs:
+                    refs.append(sref)
+
     def load_channel_map(self, active_sats=None, receiver_channels=None, receiver_index=None, sref_sat_map=None):
         channel_map = {}
         channel_names = {}
         if sref_sat_map is None:
             sref_sat_map = {}
+        expanded_active = expand_satellite_aliases(active_sats)
         manual_links = load_manual_mappings()
         if os.path.exists(CHANNELS_XML):
             for event, elem in iterparse(CHANNELS_XML, events=("end",)):
                 if elem.tag == "channel":
                     xmltv_id = elem.attrib.get("id", "").strip()
                     cname = elem.attrib.get("name", "").strip()
-                    sref = (elem.text or "").strip()
+                    raw_sref = (elem.text or "").strip()
+                    sref, _iname = clean_iptv_service_ref(raw_sref)
                     enabled = elem.attrib.get("enabled", "1") == "1"
                     sat = detect_sat_from_service_ref(sref) or elem.attrib.get("sat", "").strip()
                     if sref and sat:
                         sref_sat_map[sref] = sat
                     if xmltv_id and sref and enabled:
-                        if active_sats is None or not sat or sat in active_sats:
-                            refs = channel_map.setdefault(xmltv_id, [])
-                            if sref not in refs:
-                                refs.append(sref)
+                        sat_ok = (
+                            expanded_active is None
+                            or not sat
+                            or sat == "IPTV"
+                            or sat in expanded_active
+                        )
+                        if sat_ok:
+                            self._register_channel_ref(channel_map, xmltv_id, sref)
                             if cname:
                                 channel_names[xmltv_id] = cname
                     elem.clear()
@@ -242,29 +328,41 @@ class EPGImportEngine(object):
             idx_data = receiver_index if receiver_index is not None else build_receiver_index(receiver_channels)
             for xmltv_id, cname in channel_names.items():
                 for matched_sref, _score in fuzzy_resolve_all_service_refs(
-                    xmltv_id, cname, receiver_channels, min_score=78, receiver_index=idx_data
+                    xmltv_id, cname, receiver_channels, min_score=84, receiver_index=idx_data
                 ):
                     msat = detect_sat_from_service_ref(matched_sref)
                     if msat:
                         sref_sat_map[matched_sref] = msat
-                    if active_sats is None or not msat or msat in active_sats:
-                        refs = channel_map.setdefault(xmltv_id, [])
-                        if matched_sref not in refs:
-                            refs.append(matched_sref)
+                    sat_ok = (
+                        expanded_active is None
+                        or not msat
+                        or msat == "IPTV"
+                        or msat in expanded_active
+                    )
+                    if sat_ok:
+                        self._register_channel_ref(channel_map, xmltv_id, matched_sref)
         for src_name, pair in manual_links.items():
-            xid, sref = pair
+            xid, raw_sref = pair
+            sref, _iname = clean_iptv_service_ref(raw_sref)
             if xid and sref:
                 msat = detect_sat_from_service_ref(sref)
                 if msat:
                     sref_sat_map[sref] = msat
-                if active_sats is None or not msat or msat in active_sats:
-                    refs = channel_map.setdefault(xid, [])
-                    if sref not in refs:
-                        refs.append(sref)
+                sat_ok = (
+                    expanded_active is None
+                    or not msat
+                    or msat == "IPTV"
+                    or msat in expanded_active
+                )
+                if sat_ok:
+                    self._register_channel_ref(channel_map, xid, sref)
         return channel_map
 
     def load_sources(self, active_sats=None):
         sources = []
+        expanded_active = expand_satellite_aliases(active_sats)
+        has_iptv = bool(expanded_active and "IPTV" in expanded_active)
+        only_iptv = bool(has_iptv and len(expanded_active) == 1)
         if not os.path.exists(SOURCES_XML):
             return sources
         for event, elem in iterparse(SOURCES_XML, events=("end",)):
@@ -272,15 +370,17 @@ class EPGImportEngine(object):
                 enabled = elem.attrib.get("enabled", "1") == "1"
                 fmt = elem.attrib.get("type", "xml").lower()
                 sat_raw = elem.attrib.get("sat", "").strip()
-                sat_tokens = [s.strip() for s in sat_raw.split(",") if s.strip()]
+                sat_tokens = expand_satellite_aliases(set(s.strip() for s in sat_raw.split(",") if s.strip())) or set()
                 url_node = elem.find("url")
                 desc_node = elem.find("description")
                 if enabled and url_node is not None and url_node.text:
                     sat_ok = (
-                        active_sats is None
+                        expanded_active is None
+                        or only_iptv
                         or not sat_tokens
                         or "ALL" in sat_tokens
-                        or any(st in active_sats for st in sat_tokens)
+                        or (has_iptv and "IPTV" in sat_tokens)
+                        or any(st in expanded_active for st in sat_tokens)
                     )
                     if sat_ok:
                         sources.append({
@@ -294,7 +394,7 @@ class EPGImportEngine(object):
 
     def _open_url_bytes(self, url, etag_meta=None):
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/3.0.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; EPGProMizouh1984/3.0.1)",
             "Accept": "*/*",
         }
         if etag_meta:
@@ -374,6 +474,16 @@ class EPGImportEngine(object):
                     return
                 except Exception:
                     pass
+                # For IPTV refs with non-zero SID/TSID/ONID, some Enigma2 builds expect 10-field header
+                if is_iptv_service_ref(sref_n):
+                    parts = sref_n.split(":")
+                    if len(parts) >= 10 and (parts[3] not in ("", "0") or parts[4] not in ("", "0")):
+                        hdr10 = ":".join(parts[:10]) + ":"
+                        try:
+                            self.epgcache.importEvent(hdr10, evts)
+                            return
+                        except Exception:
+                            pass
                 if hasattr(self.epgcache, "importEvents"):
                     try:
                         self.epgcache.importEvents([sref_n], evts)
@@ -432,8 +542,11 @@ class EPGImportEngine(object):
             local_events = 0
             local_delta_skipped = 0
 
-            src_sats = set(s.strip() for s in (src.get("sat") or "").split(",") if s.strip())
-            enforce_src_sat = bool(src_sats and "ALL" not in src_sats)
+            src_sats = expand_satellite_aliases(
+                set(s.strip() for s in (src.get("sat") or "").split(",") if s.strip())
+            ) or set()
+            is_arabic_feed = any(s in src_sats for s in ("7.0W", "7.3W", "8.0W", "25.5E", "26.0E"))
+            enforce_src_sat = bool(src_sats and "ALL" not in src_sats and "IPTV" not in src_sats)
             channel_map = ctx["channel_map"]
             sref_sat_map = ctx["sref_sat_map"]
             receiver_index = ctx.get("receiver_index")
@@ -448,17 +561,28 @@ class EPGImportEngine(object):
             fuzzy_active = bool(ctx["fuzzy_enabled"] and receiver_index)
             collect_posters = bool(ctx.get("poster_enabled"))
 
-            for _event, elem in iterparse(stream, events=("end",)):
+            clean_stream = _sanitize_xml_stream(stream)
+            for _event, elem in iterparse(clean_stream, events=("end",)):
                 attrib = elem.attrib or {}
                 if elem.tag == "channel":
                     if fuzzy_active:
                         ch_id = (attrib.get("id") or "").strip()
                         if ch_id and ch_id not in seen_fuzzy_ids:
                             seen_fuzzy_ids.add(ch_id)
-                            dn = elem.find("display-name")
-                            dname = (dn.text or "").strip() if dn is not None else ch_id
+                            dnames = [
+                                (dn.text or "").strip()
+                                for dn in elem.findall("display-name")
+                                if dn is not None and (dn.text or "").strip()
+                            ]
+                            primary_dn = dnames[0] if dnames else ch_id
+                            extra_dns = dnames[1:] if len(dnames) > 1 else None
                             all_matches = fuzzy_resolve_all_service_refs(
-                                ch_id, dname, receiver_channels, min_score=78, receiver_index=receiver_index
+                                ch_id,
+                                primary_dn,
+                                receiver_channels,
+                                min_score=84,
+                                receiver_index=receiver_index,
+                                extra_names=extra_dns,
                             )
                             if all_matches:
                                 filtered_refs = []
@@ -466,7 +590,7 @@ class EPGImportEngine(object):
                                     m_sat = sref_sat_map.get(m_sref) or detect_sat_from_service_ref(m_sref)
                                     if m_sat:
                                         sref_sat_map[m_sref] = m_sat
-                                    if (not enforce_src_sat) or (not m_sat) or (m_sat in src_sats):
+                                    if (not enforce_src_sat) or (not m_sat) or (m_sat == "IPTV") or (m_sat in src_sats):
                                         filtered_refs.append(m_sref)
                                 if filtered_refs:
                                     local_fuzzy_adds[ch_id] = filtered_refs
@@ -477,19 +601,23 @@ class EPGImportEngine(object):
                     if local_fuzzy_adds:
                         with self._lock:
                             for fid, srefs in local_fuzzy_adds.items():
-                                refs = channel_map.setdefault(fid, [])
                                 for sref in srefs:
-                                    if sref not in refs:
-                                        refs.append(sref)
+                                    self._register_channel_ref(channel_map, fid, sref)
                         local_fuzzy_adds.clear()
 
                     ch_id = (attrib.get("channel") or "").strip()
-                    sref_list = channel_map.get(ch_id)
+                    ch_id_clean = _strip_id_prefix(ch_id)
+                    sref_list = (
+                        channel_map.get(ch_id)
+                        or channel_map.get(ch_id.lower())
+                        or channel_map.get(ch_id_clean)
+                        or channel_map.get(ch_id_clean.lower())
+                    )
                     if sref_list and enforce_src_sat:
                         isolated_refs = []
                         for sref in sref_list:
                             s_sat = sref_sat_map.get(sref) or detect_sat_from_service_ref(sref)
-                            if (not s_sat) or (s_sat in src_sats):
+                            if (not s_sat) or (s_sat == "IPTV") or (s_sat in src_sats):
                                 isolated_refs.append(sref)
                         sref_list = isolated_refs
                     if sref_list:
@@ -497,10 +625,13 @@ class EPGImportEngine(object):
                         stop_ts = parse_xmltv_timestamp(attrib.get("stop"))
                         if start_ts and stop_ts and min_epoch <= start_ts <= max_epoch:
                             duration = max(60, stop_ts - start_ts)
-                            title_el = elem.find("title")
-                            desc_el = elem.find("desc")
-                            title = (title_el.text or "").strip() if title_el is not None else ""
-                            desc = (desc_el.text or "").strip() if desc_el is not None else ""
+                            title = _pick_localized_text(elem, "title", prefer_ar=is_arabic_feed)
+                            sub_title = _pick_localized_text(elem, "sub-title", prefer_ar=is_arabic_feed)
+                            desc = _pick_localized_text(elem, "desc", prefer_ar=is_arabic_feed)
+                            if sub_title and not desc:
+                                desc = sub_title
+                            elif sub_title and desc and sub_title not in desc:
+                                desc = sub_title + " — " + desc
                             if collect_posters and title and len(local_poster_titles) < 12 and start_ts >= min_epoch:
                                 local_poster_titles.append(title)
                             if strip_desc and len(desc) > max_desc_len:
@@ -521,7 +652,7 @@ class EPGImportEngine(object):
                                 start_ts,
                                 duration,
                                 _native_s(title),
-                                _native_s(desc[:120]),
+                                _native_s(sub_title[:120] if sub_title else desc[:120]),
                                 _native_s(desc),
                                 0,
                             )

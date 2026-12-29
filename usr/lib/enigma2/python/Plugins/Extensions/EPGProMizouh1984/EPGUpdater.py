@@ -61,7 +61,7 @@ def is_newer_version(latest, current, latest_epoch=None, current_epoch=PLUGIN_EP
 class EPGUpdaterManager(object):
     """Downloads latest .ipk or raw GitHub OTA updates & bouquets cleanly with 404 resilience."""
 
-    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="3.0.0"):
+    def __init__(self, repo="mizouh1984/epg-pro-mizouh1984", branch="main", current_version="3.0.1"):
         raw_repo = (repo or "mizouh1984/epg-pro-mizouh1984").strip("/")
         if not raw_repo or raw_repo.startswith("hamouzmizou/"):
             raw_repo = "mizouh1984/epg-pro-mizouh1984"

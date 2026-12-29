@@ -1,6 +1,6 @@
 Package: enigma2-plugin-extensions-epg-pro-mizouh1984
-Version: 3.0.0
-Description: Full-HD 1920x1080 EPG PRO mizouh1984 v3.0.0 for Enigma2 with bouquet selector entry, MENU settings, satellite auto-detection, on-zap EPG fetch, auto posters (TMDB + elcinema.com), unified SQLite cache, and GitHub OTA self-updater
+Version: 3.0.1
+Description: Full-HD 1920x1080 EPG PRO mizouh1984 v3.0.1 for Enigma2 with bouquet selector entry, MENU settings, satellite auto-detection, on-zap EPG fetch, auto posters (TMDB + elcinema.com), unified SQLite cache, and GitHub OTA self-updater
 Section: base
 Priority: optional
 Maintainer: mizouh1984

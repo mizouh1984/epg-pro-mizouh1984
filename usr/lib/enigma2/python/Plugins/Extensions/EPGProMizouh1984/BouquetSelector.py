@@ -31,7 +31,7 @@ from .EPGImport import get_bg_import_manager
 from .EPGUpdater import EPGUpdaterManager
 from .SatelliteScanner import detect_installed_satellites
 
-PLUGIN_VERSION = "3.0.0"
+PLUGIN_VERSION = "3.0.1"
 CHANNELS_XML = "/etc/epg-pro-mizouh1984/custom.channels.xml"
 
 BQ_SKIN_FHD = """
@@ -260,7 +260,7 @@ class BouquetSelectorScreen(Screen):
             detected_sats = sorted(list(detect_installed_satellites() or []))
         except Exception:
             detected_sats = []
-        self.sats_text = ", ".join(detected_sats) if detected_sats else "0.8W, 7.0W, 25.5E, 26.0E, 13.0E, 16.0E, 19.2E, 28.2E, 42.0E, 23.5E, 30.0W, 39.0E"
+        self.sats_text = ", ".join(detected_sats) if detected_sats else "0.8W, 7.0W, 25.5E, 26.0E, 13.0E, 16.0E, 19.2E, 23.5E, 28.2E, 30.0W, 39.0E, 42.0E, IPTV"
 
         self["key_red"] = StaticText("")
         self["key_green"] = StaticText("")

@@ -66,9 +66,10 @@ class EPGSchedulerManager(object):
                     fetch_poster_async(events[0][3])
             if events and len(events) >= 2:
                 return
-            # 10-minute cooldown per satellite to keep zapping instant
+            # 10-minute cooldown per satellite (or IPTV) to keep zapping instant
+            cooldown = 900 if sat == "IPTV" else 600
             last_t = self.last_zap_sat_fetch.get(sat, 0)
-            if now_ts - last_t < 600:
+            if now_ts - last_t < cooldown:
                 return
             self.last_zap_sat_fetch[sat] = now_ts
             self.logger.info("On-Zap EPG missing for %s (%s). Triggering background fetch...", sref, sat)
@@ -121,7 +122,7 @@ class EPGSchedulerManager(object):
             updater = EPGUpdaterManager(
                 repo=cfg.github_repo.value,
                 branch="main",
-                current_version="3.0.0",
+                current_version="3.0.1",
             )
             updater.check_and_install_async(
                 on_done=lambda ok, msg, *_args: self._start_daily_import()
